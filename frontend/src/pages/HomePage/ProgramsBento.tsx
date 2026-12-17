@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
-import { ArrowUpRight, BookOpen, Clock, Coffee } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Coffee } from 'lucide-react';
 import { PROGRAMS, Program, programStatus } from './programs';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -105,8 +105,8 @@ const ProgramCard: React.FC<CardProps> = ({ program, index, shown, badge }) => {
 
       <Top>
         <Chip>
-          <Clock size={13} aria-hidden='true' />
           {program.when}
+          {program.tag && <ChipExtra>· {program.tag}</ChipExtra>}
         </Chip>
         {badge && (
           <Badge $live={badge === 'live'}>
@@ -122,7 +122,6 @@ const ProgramCard: React.FC<CardProps> = ({ program, index, shown, badge }) => {
           </IconRing>
         )}
         <div>
-          {program.tag && <Tag>{program.tag}</Tag>}
           <Title>{program.title}</Title>
           <Text>{program.text}</Text>
         </div>
@@ -145,18 +144,29 @@ const rise = keyframes`
   to   { opacity: 1; transform: translateY(0) scale(1); }
 `;
 
-const pulse = keyframes`
-  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 184, 102, 0.6); }
-  50%      { box-shadow: 0 0 0 7px rgba(224, 184, 102, 0); }
-`;
-
 const Grid = styled.div`
   position: relative;
   z-index: 2;
   width: min(1180px, 100%);
   margin: 0 auto 2rem;
   display: grid;
-  gap: 1.1rem;
+  gap: 1.25rem;
+
+  /* Soft dark veil so the church photo behind the section recedes */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -70px -90px;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(12, 8, 3, 0.72) 0%,
+      rgba(12, 8, 3, 0.5) 55%,
+      rgba(12, 8, 3, 0) 78%
+    );
+    filter: blur(12px);
+  }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: 250px 230px 168px;
   grid-template-areas:
@@ -273,11 +283,17 @@ const Photo = styled.img`
   height: 100%;
   object-fit: cover;
   transform: scale(1.02);
-  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  /* One shared warm, muted grade so the photos stop competing */
+  filter: grayscale(0.45) sepia(0.28) saturate(0.85) brightness(0.78)
+    contrast(1.05);
+  transition:
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.7s ease;
 
   ${Tile}:hover &,
   ${Tile}:focus-visible & {
-    transform: scale(1.09);
+    transform: scale(1.06);
+    filter: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -295,12 +311,12 @@ const Shade = styled.div`
   background:
     linear-gradient(
       180deg,
-      rgba(10, 6, 2, 0.35) 0%,
-      rgba(10, 6, 2, 0) 30%,
-      rgba(10, 6, 2, 0.15) 50%,
-      rgba(10, 6, 2, 0.88) 100%
+      rgba(14, 9, 4, 0.3) 0%,
+      rgba(14, 9, 4, 0.05) 28%,
+      rgba(14, 9, 4, 0.35) 55%,
+      rgba(14, 9, 4, 0.92) 100%
     ),
-    linear-gradient(90deg, rgba(10, 6, 2, 0.35), transparent 60%);
+    rgba(40, 26, 10, 0.18);
 `;
 
 const Glow = styled.div`
@@ -344,18 +360,19 @@ const Chip = styled.span`
   ${glass};
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.38rem 0.75rem;
+  padding: 0.32rem 0.7rem;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   white-space: nowrap;
   color: ${CREAM};
+`;
 
-  svg {
-    color: ${GOLD};
-  }
+const ChipExtra = styled.span`
+  margin-left: 0.4em;
+  color: rgba(255, 246, 227, 0.65);
+  font-weight: 500;
 `;
 
 const Badge = styled.span<{ $live: boolean }>`
@@ -368,7 +385,6 @@ const Badge = styled.span<{ $live: boolean }>`
   white-space: nowrap;
   color: #2a1c08;
   background: ${GOLD};
-  animation: ${pulse} 2.6s ease-in-out infinite;
 
   ${({ $live }) =>
     $live &&
@@ -384,10 +400,6 @@ const Badge = styled.span<{ $live: boolean }>`
         vertical-align: 1px;
       }
     `}
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 `;
 
 const Bottom = styled.div`
@@ -412,16 +424,6 @@ const IconRing = styled.span`
   color: ${GOLD};
   background: rgba(224, 184, 102, 0.1);
   border: 1px solid rgba(224, 184, 102, 0.35);
-`;
-
-const Tag = styled.span`
-  display: inline-block;
-  margin-bottom: 0.35rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: ${GOLD};
 `;
 
 const Title = styled.h3`
@@ -454,15 +456,23 @@ const Arrow = styled.span`
   border: 1px solid rgba(255, 236, 200, 0.35);
   background: rgba(20, 13, 5, 0.35);
   transition:
+    opacity 0.3s ease,
     background 0.3s ease,
     color 0.3s ease,
     transform 0.3s ease;
+
+  /* Mouse users see the arrow on hover only; touch screens keep it. */
+  @media (hover: hover) {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
 
   ${Tile}:hover &,
   ${Tile}:focus-visible & {
     background: ${GOLD};
     color: #2a1c08;
     border-color: ${GOLD};
+    opacity: 1;
     transform: rotate(45deg);
   }
 `;
