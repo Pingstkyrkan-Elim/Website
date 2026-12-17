@@ -10,7 +10,7 @@ import {
 import {
   PageHeader,
   PageTitle,
-  FormCard,
+  StackedFormCard as FormCard,
   FormHeader,
   FormBody,
   Field,

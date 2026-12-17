@@ -9,7 +9,7 @@ import {
   Field,
   FormActions,
   FormBody,
-  FormCard,
+  StackedFormCard as FormCard,
   FormHeader,
   Input,
   Label,

@@ -13,7 +13,7 @@ import {
   ListCard,
   ListHeader,
   EmptyState,
-  FormCard,
+  StackedFormCard as FormCard,
   FormHeader,
   FormBody,
   Field,

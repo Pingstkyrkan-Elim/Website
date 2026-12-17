@@ -17,7 +17,7 @@ import {
   Field,
   FormActions,
   FormBody,
-  FormCard,
+  StackedFormCard as FormCard,
   FormHeader,
   Input,
   Label,
@@ -58,6 +58,11 @@ import {
   UploadHint,
   UploadRow,
 } from './PortalPreTeens.styles';
+import {
+  prepareImageForUpload,
+  UNSUPPORTED_IMAGE_MESSAGE,
+  uploadErrorMessage,
+} from '../../utils/image';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -126,10 +131,7 @@ const PortalPreTeens: React.FC = () => {
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     },
-    onError: (e: any) =>
-      setSaveError(
-        e?.response?.data ? JSON.stringify(e.response.data) : 'Något gick fel.'
-      ),
+    onError: (e: any) => setSaveError(uploadErrorMessage(e)),
   });
 
   const updateMutation = useMutation(
@@ -142,12 +144,7 @@ const PortalPreTeens: React.FC = () => {
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3000);
       },
-      onError: (e: any) =>
-        setSaveError(
-          e?.response?.data
-            ? JSON.stringify(e.response.data)
-            : 'Något gick fel.'
-        ),
+      onError: (e: any) => setSaveError(uploadErrorMessage(e)),
     }
   );
 
@@ -189,11 +186,23 @@ const PortalPreTeens: React.FC = () => {
     setShowForm(true);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const [preparing, setPreparing] = useState(false);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ''; // allow picking the same file again
     if (!file) return;
-    setPendingFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setSaveError('');
+    setPreparing(true);
+    try {
+      const ready = await prepareImageForUpload(file);
+      setPendingFile(ready);
+      setPreviewUrl(URL.createObjectURL(ready));
+    } catch {
+      setSaveError(UNSUPPORTED_IMAGE_MESSAGE);
+    } finally {
+      setPreparing(false);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -211,7 +220,8 @@ const PortalPreTeens: React.FC = () => {
     }
   };
 
-  const isSaving = createMutation.isLoading || updateMutation.isLoading;
+  const isSaving =
+    preparing || createMutation.isLoading || updateMutation.isLoading;
   const photoPreview = previewUrl ?? currentPhoto;
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -325,7 +335,11 @@ const PortalPreTeens: React.FC = () => {
                 onChange={handleFileChange}
               />
               <UploadBtn type='button' onClick={() => fileRef.current?.click()}>
-                {pendingFile ? pendingFile.name : 'Välj foto'}
+                {preparing
+                  ? 'Förbereder…'
+                  : pendingFile
+                    ? pendingFile.name
+                    : 'Välj foto'}
               </UploadBtn>
               {pendingFile && <UploadHint>Ej sparat ännu</UploadHint>}
             </UploadRow>
@@ -387,7 +401,7 @@ const PTNewsManager: React.FC = () => {
       qc.invalidateQueries('portal-preteens-news');
       reset();
     },
-    onError: () => setError('Det gick inte att spara.'),
+    onError: (e: any) => setError(uploadErrorMessage(e)),
   });
 
   const updateM = useMutation(
@@ -398,7 +412,7 @@ const PTNewsManager: React.FC = () => {
         qc.invalidateQueries('portal-preteens-news');
         reset();
       },
-      onError: () => setError('Det gick inte att uppdatera.'),
+      onError: (e: any) => setError(uploadErrorMessage(e)),
     }
   );
 
@@ -517,9 +531,19 @@ const PTNewsManager: React.FC = () => {
               ref={fileRef}
               type='file'
               accept='image/*'
-              onChange={e =>
-                setForm(f => ({ ...f, image: e.target.files?.[0] ?? null }))
-              }
+              onChange={async e => {
+                const file = e.target.files?.[0] ?? null;
+                setError('');
+                if (!file) return setForm(f => ({ ...f, image: null }));
+                try {
+                  const ready = await prepareImageForUpload(file);
+                  setForm(f => ({ ...f, image: ready }));
+                } catch {
+                  e.target.value = '';
+                  setForm(f => ({ ...f, image: null }));
+                  setError(UNSUPPORTED_IMAGE_MESSAGE);
+                }
+              }}
             />
           </Field>
           <Field
