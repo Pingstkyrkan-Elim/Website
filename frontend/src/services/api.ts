@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import {
   AlphaPhoto,
   AlphaProgram,
@@ -27,14 +27,99 @@ const api = axios.create({
   },
 });
 
+// ── JWT session handling ──────────────────────────────────────────────────────
+
+const ACCESS_TOKEN_KEY = 'access_token';
+const REFRESH_TOKEN_KEY = 'refresh_token';
+const AUTH_ENDPOINTS = ['/users/auth/login/', '/users/auth/refresh/'];
+
+export const clearTokens = (): void => {
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+};
+
+// Called when the session can no longer be renewed (refresh token missing,
+// expired or rejected). AuthContext registers a handler that logs the user out.
+let sessionExpiredHandler: (() => void) | null = null;
+
+export const setSessionExpiredHandler = (
+  handler: (() => void) | null
+): void => {
+  sessionExpiredHandler = handler;
+};
+
+// One refresh request at a time: concurrent 401s wait for the same promise.
+let refreshPromise: Promise<string> | null = null;
+
+export const refreshAccessToken = (): Promise<string> => {
+  if (!refreshPromise) {
+    const refresh = localStorage.getItem(REFRESH_TOKEN_KEY);
+    refreshPromise = (
+      refresh
+        ? axios
+            .post<{
+              access: string;
+              refresh?: string;
+            }>(`${API_BASE_URL}/users/auth/refresh/`, { refresh }, { headers: { 'Content-Type': 'application/json' } })
+            .then(({ data }) => {
+              localStorage.setItem(ACCESS_TOKEN_KEY, data.access);
+              // Only present if ROTATE_REFRESH_TOKENS is enabled on the backend
+              if (data.refresh) {
+                localStorage.setItem(REFRESH_TOKEN_KEY, data.refresh);
+              }
+              return data.access;
+            })
+        : Promise.reject(new Error('No refresh token'))
+    ).finally(() => {
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
+};
+
+type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+
 // Attach JWT token to every request
 api.interceptors.request.use(config => {
-  const token = localStorage.getItem('access_token');
+  const token = localStorage.getItem(ACCESS_TOKEN_KEY);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
+
+// On 401: renew the access token once and retry the original request.
+// If the session cannot be renewed, clear it and notify AuthContext.
+api.interceptors.response.use(
+  response => response,
+  async (error: AxiosError) => {
+    const original = error.config as RetriableConfig | undefined;
+    const isAuthEndpoint = AUTH_ENDPOINTS.some(url =>
+      original?.url?.endsWith(url)
+    );
+
+    if (
+      error.response?.status !== 401 ||
+      !original ||
+      original._retry ||
+      isAuthEndpoint ||
+      !localStorage.getItem(ACCESS_TOKEN_KEY)
+    ) {
+      return Promise.reject(error);
+    }
+
+    original._retry = true;
+    try {
+      const access = await refreshAccessToken();
+      original.headers.Authorization = `Bearer ${access}`;
+      return api(original);
+    } catch {
+      clearTokens();
+      sessionExpiredHandler?.();
+      return Promise.reject(error);
+    }
+  }
+);
 
 // ── Portal auth ───────────────────────────────────────────────────────────────
 

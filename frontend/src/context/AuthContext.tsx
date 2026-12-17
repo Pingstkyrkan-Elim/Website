@@ -5,12 +5,20 @@ import React, {
   useEffect,
   useState,
 } from 'react';
-import { getPortalMe, loginUser, PortalUser } from '../services/api';
+import {
+  clearTokens,
+  getPortalMe,
+  loginUser,
+  PortalUser,
+  setSessionExpiredHandler,
+} from '../services/api';
 
 interface AuthContextType {
   user: PortalUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  /** True when the user was logged out because the session could not be renewed */
+  sessionExpired: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   hasPermission: (group: string) => boolean;
@@ -23,16 +31,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [user, setUser] = useState<PortalUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  // When the API cannot renew the token, log out so PortalRoute redirects to login
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      setSessionExpired(true);
+      setUser(null);
+    });
+    return () => setSessionExpiredHandler(null);
+  }, []);
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
     if (token) {
+      // An expired access token is renewed transparently by the API interceptor
       getPortalMe()
         .then(setUser)
-        .catch(() => {
-          localStorage.removeItem('access_token');
-          localStorage.removeItem('refresh_token');
-        })
+        .catch(clearTokens)
         .finally(() => setIsLoading(false));
     } else {
       setIsLoading(false);
@@ -44,12 +60,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     localStorage.setItem('access_token', access);
     localStorage.setItem('refresh_token', refresh);
     const me = await getPortalMe();
+    setSessionExpired(false);
     setUser(me);
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
+    clearTokens();
+    setSessionExpired(false);
     setUser(null);
   }, []);
 
@@ -64,6 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         user,
         isAuthenticated: !!user,
         isLoading,
+        sessionExpired,
         login,
         logout,
         hasPermission,
