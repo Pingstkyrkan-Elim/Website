@@ -229,6 +229,26 @@ class AlphaProgramSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "updated_at"]
 
+    VIDEO_HOSTS = (
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtu.be",
+        "www.youtube-nocookie.com",
+        "vimeo.com",
+        "player.vimeo.com",
+    )
+
+    def validate_video_url(self, value):
+        """Only accept links the Alpha page can embed (YouTube or Vimeo)."""
+        from urllib.parse import urlparse
+
+        if value and urlparse(value).hostname not in self.VIDEO_HOSTS:
+            raise serializers.ValidationError(
+                "Ange en länk till YouTube eller Vimeo."
+            )
+        return value
+
 
 class PreTeensContentSerializer(serializers.ModelSerializer):
     class Meta:

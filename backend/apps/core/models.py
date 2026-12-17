@@ -419,8 +419,10 @@ class AlphaProgram(BaseModel):
 
     # Video
     video_url = models.URLField(
-        default="https://www.youtube.com/embed/HTCwMn6LKCI?rel=0&modestbranding=1",
         blank=True,
+        # Trailer för Alphas filmserie (ALPHA Sverige)
+        default="https://www.youtube.com/watch?v=1ibPKfQhOwI",
+        help_text="YouTube- eller Vimeo-länk, t.ex. https://www.youtube.com/watch?v=…",
     )
     video_title = models.CharField(max_length=200, default="Vad är Alpha?", blank=True)
 

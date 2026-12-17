@@ -9,6 +9,7 @@ import {
   IconZoomIn,
 } from '../../components/Icons';
 import { getAlphaProgram } from '../../services/api';
+import { toEmbedUrl } from '../../utils/video';
 import { AlphaPhoto, AlphaProgram, AlphaStep } from '../../types';
 import {
   HistGalleryTrack,
@@ -275,7 +276,8 @@ const AlphaPage: React.FC = () => {
   const introBody = d?.intro_body ?? '';
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const introImage = d?.intro_image ?? null;
-  const videoUrl = d?.video_url ?? '';
+  // Accept any YouTube/Vimeo link; '' hides the video section
+  const videoUrl = toEmbedUrl(d?.video_url);
   const videoTitle = d?.video_title ?? 'Vad är Alpha?';
   const stepsData = d?.steps && d.steps.length > 0 ? d.steps : DEFAULT_STEPS;
   const topicsData =
@@ -360,23 +362,23 @@ const AlphaPage: React.FC = () => {
       </Section>
 
       {/* ── Video ──────────────────────────────────────────────── */}
-      <SectionAlt>
-        <Container>
-          <SectionEyebrow>Se filmen</SectionEyebrow>
-          <SectionTitle>{videoTitle}</SectionTitle>
-          <SectionLead>
-            Titta på den här korta filmen och få en känsla för vad Alpha handlar
-            om och vad du kan förvänta dig.
-          </SectionLead>
-          <div
-            ref={video.ref}
-            style={{
-              opacity: video.visible ? 1 : 0,
-              transform: video.visible ? 'none' : 'translateY(30px)',
-              transition: 'opacity 0.7s ease, transform 0.7s ease',
-            }}
-          >
-            {videoUrl && (
+      {videoUrl && (
+        <SectionAlt>
+          <Container>
+            <SectionEyebrow>Se filmen</SectionEyebrow>
+            <SectionTitle>{videoTitle}</SectionTitle>
+            <SectionLead>
+              Titta på den här korta filmen och få en känsla för vad Alpha
+              handlar om och vad du kan förvänta dig.
+            </SectionLead>
+            <div
+              ref={video.ref}
+              style={{
+                opacity: video.visible ? 1 : 0,
+                transform: video.visible ? 'none' : 'translateY(30px)',
+                transition: 'opacity 0.7s ease, transform 0.7s ease',
+              }}
+            >
               <VideoWrap>
                 <iframe
                   src={videoUrl}
@@ -385,10 +387,10 @@ const AlphaPage: React.FC = () => {
                   allowFullScreen
                 />
               </VideoWrap>
-            )}
-          </div>
-        </Container>
-      </SectionAlt>
+            </div>
+          </Container>
+        </SectionAlt>
+      )}
 
       {/* ── How it works ───────────────────────────────────────── */}
       <Section>

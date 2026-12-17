@@ -279,3 +279,67 @@ class SeedMediaTest(TestCase):
                 (SEED_MEDIA_DIR / member.photo.name).is_file(),
                 f"{member.name}: {member.photo.name} is not in seed_media/",
             )
+
+
+class AlphaVideoTest(TestCase):
+    """The Alpha page video must be an embeddable YouTube/Vimeo link."""
+
+    def setUp(self):
+        from django.contrib.auth.models import Group
+
+        self.user = make_user(email="alpha@elim.se")
+        self.user.groups.add(Group.objects.get_or_create(name="alpha")[0])
+        self.client = auth_client(self.user)
+        self.url = reverse("portal-alpha-program")
+
+    ALPHA_VIDEO = "https://www.youtube.com/watch?v=1ibPKfQhOwI"
+
+    def test_public_page_shows_alpha_sverige_trailer(self):
+        resp = APIClient().get(reverse("alpha-program"))
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.data["video_url"], self.ALPHA_VIDEO)
+
+    def test_migration_replaces_dead_video(self):
+        from importlib import import_module
+
+        from django.apps import apps as django_apps
+
+        from .models import AlphaProgram
+
+        migration = import_module(
+            "apps.core.migrations.0024_alpha_video_url_replace_broken"
+        )
+        program = AlphaProgram.objects.first() or AlphaProgram.objects.create()
+        program.video_url = "https://www.youtube.com/embed/HTCwMn6LKCI?rel=0"
+        program.save()
+
+        migration.replace_broken_video(django_apps, None)
+
+        program.refresh_from_db()
+        self.assertEqual(program.video_url, self.ALPHA_VIDEO)
+
+    def test_accepts_youtube_watch_link(self):
+        link = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        resp = self.client.patch(self.url, {"video_url": link}, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.data["video_url"], link)
+
+    def test_accepts_empty_link_to_hide_video(self):
+        resp = self.client.patch(self.url, {"video_url": ""}, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+
+    def test_rejects_non_video_link(self):
+        resp = self.client.patch(
+            self.url, {"video_url": "https://example.com/film"}, format="json"
+        )
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("video_url", resp.data)
+
+    def test_requires_alpha_group(self):
+        other = auth_client(make_user(email="other@elim.se"))
+        resp = other.patch(
+            self.url,
+            {"video_url": "https://youtu.be/dQw4w9WgXcQ"},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
