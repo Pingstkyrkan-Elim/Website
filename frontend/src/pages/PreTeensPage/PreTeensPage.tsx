@@ -8,9 +8,11 @@ import {
 } from '../../components/Icons';
 import {
   getPreTeensContent,
+  getPreTeensEvents,
   getPreTeensNews,
   PreTeensNews,
 } from '../../services/api';
+import PreTeensEvents from './PreTeensEvents';
 import {
   PTWrapper,
   HeroSection,
@@ -150,6 +152,10 @@ const PreTeensPage: React.FC = () => {
   const [newsVisible, setNewsVisible] = useState(false);
 
   const { data: content } = useQuery('preteens-content', getPreTeensContent);
+  const { data: upcomingEvents = [] } = useQuery(
+    'preteens-events',
+    getPreTeensEvents
+  );
   const { data: newsList = [] } = useQuery<PreTeensNews[]>(
     'preteens-news',
     getPreTeensNews
@@ -367,6 +373,12 @@ const PreTeensPage: React.FC = () => {
           </BentoVerseCard>
         </BentoGrid>
       </BentoSection>
+
+      <PreTeensEvents
+        events={upcomingEvents}
+        light={lightMode}
+        resolvePhoto={photoUrl}
+      />
 
       <SectionSep />
 

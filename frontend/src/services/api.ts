@@ -403,6 +403,16 @@ export const getPreTeensContent = async (): Promise<PreTeensContent> => {
   return response.data;
 };
 
+/** All upcoming Pre-Teens events, soonest first (public). */
+export const getPreTeensEvents = async (): Promise<PreTeensContent[]> => {
+  const response = await api.get<
+    { count: number; results: PreTeensContent[] } | PreTeensContent[]
+  >('/pre-teens/events/');
+  const data = response.data;
+  if (Array.isArray(data)) return data;
+  return (data as { results: PreTeensContent[] }).results ?? [];
+};
+
 export const portalGetPreTeensEvents = async (): Promise<PreTeensContent[]> => {
   const response = await api.get<
     { count: number; results: PreTeensContent[] } | PreTeensContent[]

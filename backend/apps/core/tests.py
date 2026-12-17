@@ -374,3 +374,49 @@ class TeamPastorTest(TestCase):
         self.assertEqual(pastor.name, "Samir Clementsson")
         self.assertEqual(pastor.section, "pastorer")
         self.assertTrue(pastor.bio.startswith("Samir Clementsson leder"))
+
+
+# ── Pre-Teens events ──────────────────────────────────────────────────────────
+
+
+class PreTeensEventsTest(TestCase):
+    def setUp(self):
+        from datetime import timedelta
+
+        from .models import PreTeensContent
+
+        now = timezone.now()
+        self.past = PreTeensContent.objects.create(
+            event_name="Förra månaden", event_datetime=now - timedelta(days=30)
+        )
+        self.later = PreTeensContent.objects.create(
+            event_name="Sleep Over", event_datetime=now + timedelta(days=40)
+        )
+        self.soon = PreTeensContent.objects.create(
+            event_name="Pizzakväll", event_datetime=now + timedelta(days=5)
+        )
+
+    def test_lists_all_upcoming_events_soonest_first(self):
+        resp = self.client.get(reverse("preteens-events"))
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        names = [e["event_name"] for e in resp.json()]
+        self.assertEqual(names, ["Pizzakväll", "Sleep Over"])
+
+    def test_event_created_in_portal_is_listed_publicly(self):
+        user = make_user()
+        from django.contrib.auth.models import Group
+
+        user.groups.add(Group.objects.get_or_create(name="pre-teens")[0])
+        resp = auth_client(user).post(
+            "/api/v1/portal/pre-teens/",
+            {"event_name": "Bowling", "event_datetime": "2099-03-01T16:30:00Z"},
+        )
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        names = [
+            e["event_name"] for e in self.client.get("/api/v1/pre-teens/events/").json()
+        ]
+        self.assertIn("Bowling", names)
+
+    def test_countdown_still_returns_the_next_event(self):
+        resp = self.client.get(reverse("preteens-content"))
+        self.assertEqual(resp.json()["event_name"], "Pizzakväll")

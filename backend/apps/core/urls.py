@@ -64,6 +64,11 @@ urlpatterns = [
     path("second-hand/", views.secondhand_store, name="secondhand-store"),
     # Pre-Teens (public — next upcoming event)
     path("pre-teens/", views.preteens_content, name="preteens-content"),
+    path(
+        "pre-teens/events/",
+        views.PreTeensEventsListView.as_view(),
+        name="preteens-events",
+    ),
     # Portal — Pre-Teens CRUD (pre-teens group)
     path(
         "portal/pre-teens/",

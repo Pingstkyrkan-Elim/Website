@@ -385,6 +385,28 @@ def preteens_content(request):
     return Response(serializer.data)
 
 
+class PreTeensEventsListView(generics.ListAPIView):
+    """All upcoming Pre-Teens events, soonest first (public).
+
+    Events stay listed for the rest of the day they take place, so an event
+    that has just started does not vanish from the page.
+    """
+
+    serializer_class = PreTeensContentSerializer
+    permission_classes = [permissions.AllowAny]
+    pagination_class = None
+
+    def get_queryset(self):
+        from django.utils import timezone as tz
+
+        start_of_today = tz.localtime().replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+        return PreTeensContent.objects.filter(
+            event_datetime__gte=start_of_today
+        ).order_by("event_datetime")
+
+
 class PortalPreTeensListCreateView(generics.ListCreateAPIView):
     """List all Pre-Teens events or create a new one (pre-teens group only)"""
 

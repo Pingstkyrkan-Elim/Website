@@ -116,6 +116,7 @@ const PortalPreTeens: React.FC = () => {
   const invalidate = () => {
     qc.invalidateQueries('portal-preteens-events');
     qc.invalidateQueries('preteens-content');
+    qc.invalidateQueries('preteens-events');
   };
 
   const createMutation = useMutation(portalCreatePreTeensEvent, {
