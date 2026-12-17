@@ -57,6 +57,11 @@ const FALLBACK = {
 
 /** Pages where the welcome band ("Fira gudstjänst med oss") is shown. */
 export const CTA_PATHS = ['/', '/contact'];
+/** Pages with their own look where the church footer is left out. */
+export const NO_FOOTER_PATHS = [
+  '/programs/pre-teens',
+  '/programs/ungdomstraffar',
+];
 
 export const FACEBOOK_URL =
   'https://www.facebook.com/pingstkyrkanelimtrelleborg';
@@ -186,7 +191,8 @@ const Copyable: React.FC<{ label: string; value: string }> = ({
 
 const Footer: React.FC = () => {
   const { pathname } = useLocation();
-  const showCta = CTA_PATHS.includes(pathname.replace(/\/+$/, '') || '/');
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const showCta = CTA_PATHS.includes(path);
   const { data: churchInfo } = useQuery({
     queryKey: ['churchInfo'],
     queryFn: getChurchInfo,
@@ -207,6 +213,8 @@ const Footer: React.FC = () => {
     ).matches;
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   };
+
+  if (NO_FOOTER_PATHS.includes(path)) return null;
 
   return (
     <FooterWrapper>

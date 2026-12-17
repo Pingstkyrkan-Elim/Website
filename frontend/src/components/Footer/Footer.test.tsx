@@ -110,7 +110,7 @@ test.each([
   ['/contact', true],
   ['/contact/', true],
   ['/about', false],
-  ['/programs/ungdomstraffar', false],
+  ['/programs/alpha-kurs', false],
 ])('welcome band on %s shown: %s', (path, shown) => {
   renderFooter(path);
   expect(container.textContent?.includes('Fira gudstjänst')).toBe(shown);
@@ -129,4 +129,18 @@ test('Facebook icon links to the church page in a new tab', () => {
   );
   expect(fb.getAttribute('target')).toBe('_blank');
   expect(fb.getAttribute('rel')).toBe('noopener noreferrer');
+});
+
+test.each(['/programs/pre-teens', '/programs/ungdomstraffar/'])(
+  'no footer on %s',
+  path => {
+    renderFooter(path);
+    expect(container.querySelector('footer')).toBeNull();
+    expect(container.textContent).toBe('');
+  }
+);
+
+test('footer still shows on other program pages', () => {
+  renderFooter('/programs/alpha-kurs');
+  expect(container.textContent).toContain('Swish');
 });
