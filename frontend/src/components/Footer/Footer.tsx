@@ -40,6 +40,7 @@ import {
   LocationNote,
   BackToTop,
 } from './Footer.styles';
+import { copyText } from '../../utils/clipboard';
 
 // Fallbacks used until (or if) the church info API answers.
 const FALLBACK = {
@@ -133,34 +134,6 @@ const ParkingIcon = () => (
 );
 
 // ── Copy-to-clipboard for Swish / Bankgiro ────────────────────────────────────
-
-/** Legacy copy for browsers that block the async Clipboard API. */
-const execCopy = (text: string): boolean => {
-  const area = document.createElement('textarea');
-  area.value = text;
-  area.setAttribute('readonly', '');
-  area.style.position = 'fixed';
-  area.style.opacity = '0';
-  document.body.appendChild(area);
-  area.select();
-  let ok = false;
-  try {
-    ok = document.execCommand('copy');
-  } catch {
-    ok = false;
-  }
-  area.remove();
-  return ok;
-};
-
-export const copyText = async (text: string): Promise<boolean> => {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return execCopy(text);
-  }
-};
 
 const Copyable: React.FC<{ label: string; value: string }> = ({
   label,

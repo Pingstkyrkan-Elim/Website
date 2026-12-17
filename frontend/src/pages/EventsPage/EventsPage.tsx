@@ -1,3 +1,4 @@
+import CalendarSubscribe from './CalendarSubscribe';
 import {
   IconBookOpen as BookOpen,
   IconCalendar as Calendar,
@@ -822,6 +823,7 @@ const EventsPage: React.FC = () => {
             Upptäck kommande evenemang och aktiviteter i vår församling. Vi
             välkomnar dig att vara med i vårt gemenskap!
           </HeroSubtitle>
+          <CalendarSubscribe />
         </HeroSection>
 
         <ContentWrapper>

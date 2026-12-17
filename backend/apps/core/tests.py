@@ -420,3 +420,107 @@ class PreTeensEventsTest(TestCase):
     def test_countdown_still_returns_the_next_event(self):
         resp = self.client.get(reverse("preteens-content"))
         self.assertEqual(resp.json()["event_name"], "Pizzakväll")
+
+
+# ── iCal feed ─────────────────────────────────────────────────────────────────
+
+
+class EventsICalTest(TestCase):
+    def setUp(self):
+        from datetime import time, timedelta
+
+        from .models import Event
+
+        now = timezone.now()
+        self.weekly = Event.objects.create(
+            title="Kraftkällan",
+            description="Bön, sång; gemenskap",
+            start_date=now - timedelta(days=30),
+            location="Pingstkyrkan Elim",
+            is_recurring=True,
+            recurrence_day=1,  # Tuesday
+            recurrence_time=time(19, 0),
+            recurrence_duration_minutes=60,
+        )
+        self.one_off = Event.objects.create(
+            title="Församlingsdag",
+            description="Grillfest",
+            start_date=now + timedelta(days=4),
+            location="Kyrkan",
+            has_communion=True,
+        )
+        Event.objects.create(
+            title="Inaktiv",
+            description="x",
+            start_date=now + timedelta(days=2),
+            location="x",
+            is_active=False,
+        )
+        Event.objects.create(
+            title="Pausad",
+            description="x",
+            start_date=now,
+            location="x",
+            is_recurring=True,
+            recurrence_day=2,
+            recurrence_time=time(14, 0),
+            is_suspended=True,
+        )
+        Event.objects.create(
+            title="Gammalt",
+            description="x",
+            start_date=now - timedelta(days=200),
+            location="x",
+        )
+
+    def get(self, **headers):
+        return self.client.get("/api/v1/events/calendar.ics", **headers)
+
+    def test_is_a_public_calendar(self):
+        resp = self.get()
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp["Content-Type"].startswith("text/calendar"))
+        body = resp.content.decode()
+        self.assertTrue(body.startswith("BEGIN:VCALENDAR\r\n"))
+        self.assertTrue(body.endswith("END:VCALENDAR\r\n"))
+        self.assertIn("X-WR-CALNAME:Pingstkyrkan Elim", body)
+        self.assertIn("BEGIN:VTIMEZONE", body)
+
+    def test_calendar_apps_accept_header_is_not_rejected(self):
+        resp = self.get(HTTP_ACCEPT="text/calendar")
+        self.assertEqual(resp.status_code, 200)
+
+    def test_weekly_event_repeats_in_swedish_time(self):
+        body = self.get().content.decode()
+        self.assertIn("SUMMARY:Kraftkällan", body)
+        self.assertIn("RRULE:FREQ=WEEKLY;BYDAY=TU", body)
+        self.assertRegex(body, r"DTSTART;TZID=Europe/Stockholm:\d{8}T190000")
+        self.assertRegex(body, r"DTEND;TZID=Europe/Stockholm:\d{8}T200000")
+        self.assertIn(r"DESCRIPTION:Bön\, sång\; gemenskap", body)
+
+    def test_one_off_event_in_utc_with_default_length(self):
+        from apps.core.ical import utc_stamp
+
+        body = self.get().content.decode()
+        self.assertIn(f"DTSTART:{utc_stamp(self.one_off.start_date)}", body)
+        self.assertIn("Nattvard.", body)
+
+    def test_skips_inactive_paused_and_old_events(self):
+        body = self.get().content.decode()
+        for title in ("Inaktiv", "Pausad", "Gammalt"):
+            self.assertNotIn(f"SUMMARY:{title}", body)
+
+    def test_long_lines_are_folded(self):
+        from apps.core.ical import fold
+
+        folded = fold("DESCRIPTION:" + "å" * 100)
+        for line in folded.split("\r\n"):
+            self.assertLessEqual(len(line.encode("utf-8")), 75)
+        self.assertEqual(folded.replace("\r\n ", ""), "DESCRIPTION:" + "å" * 100)
+
+    def test_uid_is_stable_across_domains(self):
+        a = self.client.get("/api/v1/events/calendar.ics", HTTP_HOST="localhost")
+        b = self.client.get("/api/v1/events/calendar.ics", HTTP_HOST="127.0.0.1")
+        uid = f"UID:event-{self.weekly.pk}@pingstkyrkan-elim-trelleborg"
+        self.assertIn(uid, a.content.decode())
+        self.assertIn(uid, b.content.decode())

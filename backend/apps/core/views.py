@@ -159,6 +159,28 @@ class EventListView(generics.ListAPIView):
         return queryset
 
 
+def events_ical(request):
+    """Public iCalendar feed of all active events (subscribe from phones).
+
+    A plain Django view on purpose: DRF content negotiation would answer
+    406 to calendar apps that send ``Accept: text/calendar``.
+    """
+    from django.http import HttpResponse, HttpResponseNotAllowed
+
+    from .ical import build_calendar
+
+    if request.method not in ("GET", "HEAD"):
+        return HttpResponseNotAllowed(["GET", "HEAD"])
+
+    response = HttpResponse(
+        build_calendar(),
+        content_type="text/calendar; charset=utf-8",
+    )
+    response["Content-Disposition"] = 'inline; filename="pingstkyrkan-elim.ics"'
+    response["Cache-Control"] = "public, max-age=900"
+    return response
+
+
 class EventDetailView(generics.RetrieveAPIView):
     """Get single event"""
 

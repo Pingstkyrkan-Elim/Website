@@ -49,6 +49,7 @@ urlpatterns = [
     path("news/<int:pk>/", views.NewsPostDetailView.as_view(), name="news-detail"),
     # Events
     path("events/", views.EventListView.as_view(), name="event-list"),
+    path("events/calendar.ics", views.events_ical, name="events-ical"),
     path("events/<int:pk>/", views.EventDetailView.as_view(), name="event-detail"),
     # Contact
     path("contact/", views.ContactCreateView.as_view(), name="contact-create"),
