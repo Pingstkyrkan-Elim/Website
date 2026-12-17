@@ -287,7 +287,7 @@ const RevealInner = styled.div`
 `;
 
 const RevealBody = styled.div`
-  padding: 3.5rem 0 1rem;
+  padding: 2.25rem 0 0.5rem;
   max-width: 640px;
   margin: 0 auto;
 `;
@@ -296,7 +296,7 @@ const RevealBody = styled.div`
 const Divider = styled.div`
   width: min(320px, 70%);
   height: 2px;
-  margin: 0 auto 2.6rem;
+  margin: 0 auto 2rem;
   border-radius: 2px;
   background: linear-gradient(
     90deg,
@@ -413,22 +413,56 @@ interface Props {
   children?: React.ReactNode;
 }
 
+/** Height of the fixed site header. */
+const HEADER_OFFSET = 90;
+
+/**
+ * Where to scroll once the light is on: the section centred below the header
+ * if it fits; otherwise its bottom on the bottom of the screen, but never so
+ * far that the light button slips under the header.
+ */
+export function litScrollTarget(
+  section: Element,
+  button: Element,
+  viewportHeight = window.innerHeight,
+  scrollY = window.scrollY
+): number {
+  const s = section.getBoundingClientRect();
+  const top = s.top + scrollY;
+  const height = s.height;
+  const room = viewportHeight - HEADER_OFFSET;
+
+  if (height <= room) {
+    return Math.max(0, top - HEADER_OFFSET - (room - height) / 2);
+  }
+  const bottomAligned = top + height - viewportHeight;
+  const buttonTop = button.getBoundingClientRect().top + scrollY;
+  return Math.max(0, Math.min(bottomAligned, buttonTop - HEADER_OFFSET - 16));
+}
+
 const NeonLightSection: React.FC<Props> = ({ lit, onToggle, children }) => {
-  const revealRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const hasContent = Boolean(children);
 
-  // Once lit, bring the revealed invitation into view.
+  // Once lit, frame the whole section: centred if it fits on screen,
+  // otherwise its bottom on the bottom of the screen (no footer peeking in)
+  // with as much of the lit sign as fits above, never hiding the button.
   useEffect(() => {
     if (!lit || !hasContent) return;
     const reduce = window.matchMedia?.(
       '(prefers-reduced-motion: reduce)'
     ).matches;
     const id = setTimeout(
-      () =>
-        revealRef.current?.scrollIntoView?.({
+      () => {
+        const section = sectionRef.current;
+        const button = buttonRef.current;
+        if (!section || !button) return;
+        window.scrollTo({
+          top: litScrollTarget(section, button),
           behavior: reduce ? 'auto' : 'smooth',
-          block: 'center',
-        }),
+        });
+      },
       // after the reveal transition (0.5s delay + 0.8s) has finished
       reduce ? 0 : 1350
     );
@@ -440,7 +474,7 @@ const NeonLightSection: React.FC<Props> = ({ lit, onToggle, children }) => {
   let index = 0;
 
   return (
-    <Section $lit={lit} aria-labelledby='varldens-ljus'>
+    <Section ref={sectionRef} $lit={lit} aria-labelledby='varldens-ljus'>
       {lit && <Glow />}
       <Verse $lit={lit}>Matteus 5:14</Verse>
       <Sign id='varldens-ljus' aria-label={NEON_TITLE}>
@@ -462,14 +496,19 @@ const NeonLightSection: React.FC<Props> = ({ lit, onToggle, children }) => {
           ? 'En stad uppe på ett berg kan inte döljas. Låt ditt ljus lysa!'
           : 'Du ska lysa som en stad på ett berg.'}
       </Subtitle>
-      <PowerButton type='button' aria-pressed={lit} onClick={onToggle}>
+      <PowerButton
+        ref={buttonRef}
+        type='button'
+        aria-pressed={lit}
+        onClick={onToggle}
+      >
         <Orb $lit={lit}>
           <PowerIcon />
         </Orb>
         <Label $lit={lit}>{lit ? 'Släck ljuset' : 'Tänd ljuset!'}</Label>
       </PowerButton>
       {children && (
-        <Reveal ref={revealRef} $open={lit} aria-hidden={!lit}>
+        <Reveal $open={lit} aria-hidden={!lit}>
           <RevealInner>
             <RevealBody>
               <Divider />
