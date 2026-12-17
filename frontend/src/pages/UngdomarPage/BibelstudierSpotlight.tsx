@@ -34,7 +34,7 @@ const reducedMotion = css`
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const Section = styled.section`
-  padding: 5rem 2rem 1rem;
+  padding: 0 2rem 5rem;
   position: relative;
   isolation: isolate;
 `;

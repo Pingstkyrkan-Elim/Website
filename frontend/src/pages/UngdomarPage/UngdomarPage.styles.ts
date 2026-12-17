@@ -868,6 +868,31 @@ export const ActivityTag = styled.span<{ $color: string }>`
 
 // ── Join section ──────────────────────────────────────────────────────────────
 
+// The invitation stays folded away until "Tänd ljuset" is switched on, then
+// slides open (grid-rows 0fr -> 1fr). While closed it is invisible to
+// keyboard and screen-reader users too.
+export const JoinReveal = styled.div<{ $open: boolean }>`
+  display: grid;
+  grid-template-rows: ${({ $open }) => ($open ? '1fr' : '0fr')};
+  opacity: ${({ $open }) => ($open ? 1 : 0)};
+  transform: translateY(${({ $open }) => ($open ? '0' : '-24px')});
+  visibility: ${({ $open }) => ($open ? 'visible' : 'hidden')};
+  transition:
+    grid-template-rows 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease ${({ $open }) => ($open ? '0.15s' : '0s')},
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear ${({ $open }) => ($open ? '0s' : '0.8s')};
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+export const JoinRevealInner = styled.div`
+  min-height: 0;
+  overflow: hidden;
+`;
+
 export const JoinSection = styled.section`
   padding: 6rem 2rem;
   position: relative;

@@ -63,6 +63,8 @@ import {
   JoinCard,
   JoinDetail,
   JoinDetails,
+  JoinReveal,
+  JoinRevealInner,
   JoinSection,
   JoinTitle,
   PageWrapper,
@@ -330,6 +332,7 @@ const UngdomarPage: React.FC = () => {
   const [countdown, setCountdown] = useState(getNextFridayCountdown());
   const [newsVisible, setNewsVisible] = useState(false);
   const [lit, setLit] = useState(false);
+  const joinRef = useRef<HTMLDivElement>(null);
 
   const { data: newsList = [] } = useQuery<UngdomarNews[]>(
     'ungdomar-news',
@@ -344,6 +347,22 @@ const UngdomarPage: React.FC = () => {
 
   // One ref per bubble across sections
   const bub = Array.from({ length: 8 }, () => useVisible(0.05)); // eslint-disable-line react-hooks/rules-of-hooks
+
+  useEffect(() => {
+    if (!lit) return;
+    const reduce = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    const id = setTimeout(
+      () =>
+        joinRef.current?.scrollIntoView?.({
+          behavior: reduce ? 'auto' : 'smooth',
+          block: 'nearest',
+        }),
+      450
+    );
+    return () => clearTimeout(id);
+  }, [lit]);
 
   useEffect(() => {
     if (newsList.length > 0) setNewsVisible(true);
@@ -495,9 +514,6 @@ const UngdomarPage: React.FC = () => {
         </TickerInner>
       </TickerBar>
 
-      {/* ── Bibelstudier (onsdagar 18:00) ──────────────────────────────────── */}
-      <BibelstudierSpotlight />
-
       {/* ── About ─────────────────────────────────────────────────────────── */}
       <AboutSection>
         {/* Burbuja izquierda — About */}
@@ -577,6 +593,9 @@ const UngdomarPage: React.FC = () => {
           </AboutVisual>
         </AboutInner>
       </AboutSection>
+
+      {/* ── Bibelstudier (onsdagar 18:00) ──────────────────────────────────── */}
+      <BibelstudierSpotlight />
 
       {/* ── Ungdomar News ─────────────────────────────────────────────────── */}
       {newsList.length > 0 && (
@@ -672,9 +691,6 @@ const UngdomarPage: React.FC = () => {
           })}
         </ActivitiesGrid>
       </ActivitiesSection>
-
-      {/* ── Du är världens ljus — Tänd ljuset ──────────────────────────────── */}
-      <NeonLightSection lit={lit} onToggle={() => setLit(v => !v)} />
 
       {/* ── Instagram ─────────────────────────────────────────────────────── */}
       <InstagramSection>
@@ -790,61 +806,68 @@ const UngdomarPage: React.FC = () => {
         </InfoGrid>
       </InfoSection>
 
-      {/* ── Join CTA ──────────────────────────────────────────────────────── */}
-      <JoinSection>
-        {/* Burbuja izquierda — Join */}
-        <BubblesColumn $side='left'>
-          <PhotoBubble
-            ref={bub[6].ref}
-            $size={300}
-            $top='20%'
-            $glow='#84cc16'
-            $border='#84cc16'
-            $delay={0.5}
-            $visible={bub[6].visible}
-          >
-            <img src='/images/Activity-1.png' alt='' />
-          </PhotoBubble>
-        </BubblesColumn>
+      {/* ── Du är världens ljus — Tänd ljuset ──────────────────────────────── */}
+      <NeonLightSection lit={lit} onToggle={() => setLit(v => !v)} />
 
-        {/* Burbuja derecha — Join */}
-        <BubblesColumn $side='right'>
-          <PhotoBubble
-            ref={bub[7].ref}
-            $size={275}
-            $top='25%'
-            $glow='#06b6d4'
-            $border='#06b6d4'
-            $delay={0.9}
-            $visible={bub[7].visible}
-          >
-            <img src='/images/Gudtjanst.jpeg' alt='' />
-          </PhotoBubble>
-        </BubblesColumn>
+      {/* ── Join CTA — revealed when the light is switched on ─────────────── */}
+      <JoinReveal ref={joinRef} $open={lit} aria-hidden={!lit}>
+        <JoinRevealInner>
+          <JoinSection>
+            {/* Burbuja izquierda — Join */}
+            <BubblesColumn $side='left'>
+              <PhotoBubble
+                ref={bub[6].ref}
+                $size={300}
+                $top='20%'
+                $glow='#84cc16'
+                $border='#84cc16'
+                $delay={0.5}
+                $visible={bub[6].visible}
+              >
+                <img src='/images/Activity-1.png' alt='' />
+              </PhotoBubble>
+            </BubblesColumn>
 
-        <JoinCard>
-          <JoinTitle>Är du redo att hänga?</JoinTitle>
-          <JoinBody>
-            Ta med en kompis, eller kom själv. Ingen behöver känna sig ensam
-            här.
-          </JoinBody>
-          <JoinDetails>
-            <JoinDetail>
-              <IconMapPin color='#a78bfa' />
-              <span>Pingstkyrkan Elim, Trelleborg</span>
-            </JoinDetail>
-            <JoinDetail>
-              <IconCalendar color='#f472b6' />
-              <span>Varje fredag</span>
-            </JoinDetail>
-            <JoinDetail>
-              <IconClock color='#22d3ee' />
-              <span>Kl 19:00</span>
-            </JoinDetail>
-          </JoinDetails>
-          <JoinBtn href='/contact'>Kontakta oss</JoinBtn>
-        </JoinCard>
-      </JoinSection>
+            {/* Burbuja derecha — Join */}
+            <BubblesColumn $side='right'>
+              <PhotoBubble
+                ref={bub[7].ref}
+                $size={275}
+                $top='25%'
+                $glow='#06b6d4'
+                $border='#06b6d4'
+                $delay={0.9}
+                $visible={bub[7].visible}
+              >
+                <img src='/images/Gudtjanst.jpeg' alt='' />
+              </PhotoBubble>
+            </BubblesColumn>
+
+            <JoinCard>
+              <JoinTitle>Är du redo att hänga?</JoinTitle>
+              <JoinBody>
+                Ta med en kompis, eller kom själv. Ingen behöver känna sig ensam
+                här.
+              </JoinBody>
+              <JoinDetails>
+                <JoinDetail>
+                  <IconMapPin color='#a78bfa' />
+                  <span>Pingstkyrkan Elim, Trelleborg</span>
+                </JoinDetail>
+                <JoinDetail>
+                  <IconCalendar color='#f472b6' />
+                  <span>Varje fredag</span>
+                </JoinDetail>
+                <JoinDetail>
+                  <IconClock color='#22d3ee' />
+                  <span>Kl 19:00</span>
+                </JoinDetail>
+              </JoinDetails>
+              <JoinBtn href='/contact'>Kontakta oss</JoinBtn>
+            </JoinCard>
+          </JoinSection>
+        </JoinRevealInner>
+      </JoinReveal>
     </PageWrapper>
   );
 };

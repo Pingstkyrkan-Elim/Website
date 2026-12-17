@@ -56,7 +56,7 @@ const Section = styled.section<{ $lit: boolean }>`
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 7rem 2rem;
+  padding: 7rem 2rem 4rem;
   text-align: center;
   background: ${({ $lit }) =>
     $lit
