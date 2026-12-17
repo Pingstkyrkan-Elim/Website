@@ -242,11 +242,9 @@ const HomePage: React.FC = () => {
 
             <Card>
               <CardContentWrapper>
-                <CardTitle>Sport i Pilehallen</CardTitle>
+                <CardTitle>Bibelstudie</CardTitle>
                 <CardContent>
-                  Söndagar 14:30-16:30 - Vi sportar i nybyggda Pilehallen.
-                  Oftast spelar vi fotboll men det finns möjlighet till alla
-                  möjliga aktiviteter.
+                  Onsdagar 19:00-19:30 - Vi studerar Bibeln tillsammans.
                 </CardContent>
               </CardContentWrapper>
             </Card>
