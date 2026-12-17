@@ -66,21 +66,31 @@ it('places Bibelstudier after "Vilka är vi" and the light right before the invi
   expect(o.join).toBeGreaterThan(o.light);
 });
 
-it('reveals the invitation only while the light is on', () => {
+it('shows the invitation inside the Tänd ljuset section, only while lit', () => {
   renderPage();
-  const join = () =>
-    Array.from(container.querySelectorAll('[aria-hidden]')).find(el =>
+  const section = container
+    .querySelector('#varldens-ljus')!
+    .closest('section')!;
+  const reveal = () =>
+    Array.from(section.querySelectorAll('[aria-hidden]')).find(el =>
       el.textContent?.includes('Är du redo att hänga?')
     )!;
-  const button = container.querySelector<HTMLButtonElement>(
+  const button = section.querySelector<HTMLButtonElement>(
     'button[aria-pressed]'
   )!;
 
-  expect(join().getAttribute('aria-hidden')).toBe('true');
+  // Only one invitation on the page, and it lives in the light section.
+  expect(container.innerHTML.split('Är du redo att hänga?').length - 1).toBe(1);
+  expect(reveal()).toBeDefined();
+  const contact = reveal().querySelector('a')!;
+  expect(contact.textContent).toBe('Kontakta oss');
+  expect(contact.getAttribute('href')).toBe('/contact');
+
+  expect(reveal().getAttribute('aria-hidden')).toBe('true');
 
   act(() => button.click());
-  expect(join().getAttribute('aria-hidden')).toBe('false');
+  expect(reveal().getAttribute('aria-hidden')).toBe('false');
 
   act(() => button.click());
-  expect(join().getAttribute('aria-hidden')).toBe('true');
+  expect(reveal().getAttribute('aria-hidden')).toBe('true');
 });

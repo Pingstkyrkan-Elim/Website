@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
 
 // "Du är världens ljus" (Matteus 5:14) — the youth version of the Pre-Teens
@@ -257,6 +258,135 @@ export const ScreenGlow = styled.div<{ $lit: boolean }>`
     inset 0 0 160px rgba(236, 72, 153, 0.18);
 `;
 
+// ── Content revealed when the light is on ────────────────────────────────────
+
+/* Folded away until lit (grid-rows 0fr -> 1fr); invisible to keyboard and
+   screen readers while closed. */
+const Reveal = styled.div<{ $open: boolean }>`
+  display: grid;
+  grid-template-rows: ${({ $open }) => ($open ? '1fr' : '0fr')};
+  opacity: ${({ $open }) => ($open ? 1 : 0)};
+  transform: translateY(${({ $open }) => ($open ? '0' : '-16px')});
+  visibility: ${({ $open }) => ($open ? 'visible' : 'hidden')};
+  transition:
+    grid-template-rows 0.8s cubic-bezier(0.22, 1, 0.36, 1)
+      ${({ $open }) => ($open ? '0.5s' : '0s')},
+    opacity 0.6s ease ${({ $open }) => ($open ? '0.75s' : '0s')},
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1)
+      ${({ $open }) => ($open ? '0.5s' : '0s')},
+    visibility 0s linear ${({ $open }) => ($open ? '0s' : '0.8s')};
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const RevealInner = styled.div`
+  min-height: 0;
+  overflow: hidden;
+`;
+
+const RevealBody = styled.div`
+  padding: 3.5rem 0 1rem;
+  max-width: 640px;
+  margin: 0 auto;
+`;
+
+/* Thin neon divider between the button and the invitation. */
+const Divider = styled.div`
+  width: min(320px, 70%);
+  height: 2px;
+  margin: 0 auto 2.6rem;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ec4899,
+    #06b6d4,
+    transparent
+  );
+  box-shadow: 0 0 12px rgba(236, 72, 153, 0.7);
+`;
+
+export const InviteTitle = styled.h3`
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem;
+  color: #fff;
+  text-shadow:
+    0 0 12px rgba(236, 72, 153, 0.55),
+    0 0 32px rgba(139, 92, 246, 0.35);
+`;
+
+export const InviteText = styled.p`
+  margin: 0 auto 2rem;
+  max-width: 34ch;
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.78);
+`;
+
+export const InviteDetails = styled.ul`
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+`;
+
+export const InviteDetail = styled.li<{ $color: string }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid ${({ $color }) => $color}80;
+  background: ${({ $color }) => $color}14;
+  box-shadow: 0 0 14px ${({ $color }) => $color}33;
+`;
+
+export const InviteButton = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 2.6rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(90deg, #8b5cf6, #ec4899, #06b6d4);
+  background-size: 200% 100%;
+  box-shadow:
+    0 0 18px rgba(236, 72, 153, 0.55),
+    0 0 46px rgba(139, 92, 246, 0.35);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-position 0.5s ease;
+
+  &:hover {
+    transform: translateY(-3px) scale(1.03);
+    background-position: 100% 0;
+    box-shadow:
+      0 0 24px rgba(236, 72, 153, 0.8),
+      0 0 70px rgba(6, 182, 212, 0.45);
+  }
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+`;
+
 // ── Component ─────────────────────────────────────────────────────────────────
 
 const PowerIcon: React.FC = () => (
@@ -279,9 +409,32 @@ const PowerIcon: React.FC = () => (
 interface Props {
   lit: boolean;
   onToggle: () => void;
+  /** Shown under the button only while the light is on. */
+  children?: React.ReactNode;
 }
 
-const NeonLightSection: React.FC<Props> = ({ lit, onToggle }) => {
+const NeonLightSection: React.FC<Props> = ({ lit, onToggle, children }) => {
+  const revealRef = useRef<HTMLDivElement>(null);
+  const hasContent = Boolean(children);
+
+  // Once lit, bring the revealed invitation into view.
+  useEffect(() => {
+    if (!lit || !hasContent) return;
+    const reduce = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    const id = setTimeout(
+      () =>
+        revealRef.current?.scrollIntoView?.({
+          behavior: reduce ? 'auto' : 'smooth',
+          block: 'center',
+        }),
+      // after the reveal transition (0.5s delay + 0.8s) has finished
+      reduce ? 0 : 1350
+    );
+    return () => clearTimeout(id);
+  }, [lit, hasContent]);
+
   const words = NEON_TITLE.split(' ');
   const total = NEON_TITLE.replace(/ /g, '').length;
   let index = 0;
@@ -315,6 +468,16 @@ const NeonLightSection: React.FC<Props> = ({ lit, onToggle }) => {
         </Orb>
         <Label $lit={lit}>{lit ? 'Släck ljuset' : 'Tänd ljuset!'}</Label>
       </PowerButton>
+      {children && (
+        <Reveal ref={revealRef} $open={lit} aria-hidden={!lit}>
+          <RevealInner>
+            <RevealBody>
+              <Divider />
+              {children}
+            </RevealBody>
+          </RevealInner>
+        </Reveal>
+      )}
     </Section>
   );
 };

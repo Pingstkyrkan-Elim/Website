@@ -1,7 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from 'react-query';
 import BibelstudierSpotlight from './BibelstudierSpotlight';
-import NeonLightSection, { ScreenGlow } from './NeonLightSection';
+import NeonLightSection, {
+  InviteButton,
+  InviteDetail,
+  InviteDetails,
+  InviteText,
+  InviteTitle,
+  ScreenGlow,
+} from './NeonLightSection';
 import { countdownParts, nextWeekly } from './schedule';
 import { getUngdomarNews, UngdomarNews } from '../../services/api';
 import {
@@ -58,15 +65,6 @@ import {
   InstagramLink,
   InstagramIcon,
   InstagramText,
-  JoinBody,
-  JoinBtn,
-  JoinCard,
-  JoinDetail,
-  JoinDetails,
-  JoinReveal,
-  JoinRevealInner,
-  JoinSection,
-  JoinTitle,
   PageWrapper,
   ScanLine,
   SectionBody,
@@ -332,7 +330,6 @@ const UngdomarPage: React.FC = () => {
   const [countdown, setCountdown] = useState(getNextFridayCountdown());
   const [newsVisible, setNewsVisible] = useState(false);
   const [lit, setLit] = useState(false);
-  const joinRef = useRef<HTMLDivElement>(null);
 
   const { data: newsList = [] } = useQuery<UngdomarNews[]>(
     'ungdomar-news',
@@ -346,23 +343,7 @@ const UngdomarPage: React.FC = () => {
   const actRefs = [act0, act1, act2, act3];
 
   // One ref per bubble across sections
-  const bub = Array.from({ length: 8 }, () => useVisible(0.05)); // eslint-disable-line react-hooks/rules-of-hooks
-
-  useEffect(() => {
-    if (!lit) return;
-    const reduce = window.matchMedia?.(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    const id = setTimeout(
-      () =>
-        joinRef.current?.scrollIntoView?.({
-          behavior: reduce ? 'auto' : 'smooth',
-          block: 'nearest',
-        }),
-      450
-    );
-    return () => clearTimeout(id);
-  }, [lit]);
+  const bub = Array.from({ length: 6 }, () => useVisible(0.05)); // eslint-disable-line react-hooks/rules-of-hooks
 
   useEffect(() => {
     if (newsList.length > 0) setNewsVisible(true);
@@ -807,67 +788,27 @@ const UngdomarPage: React.FC = () => {
       </InfoSection>
 
       {/* ── Du är världens ljus — Tänd ljuset ──────────────────────────────── */}
-      <NeonLightSection lit={lit} onToggle={() => setLit(v => !v)} />
-
-      {/* ── Join CTA — revealed when the light is switched on ─────────────── */}
-      <JoinReveal ref={joinRef} $open={lit} aria-hidden={!lit}>
-        <JoinRevealInner>
-          <JoinSection>
-            {/* Burbuja izquierda — Join */}
-            <BubblesColumn $side='left'>
-              <PhotoBubble
-                ref={bub[6].ref}
-                $size={300}
-                $top='20%'
-                $glow='#84cc16'
-                $border='#84cc16'
-                $delay={0.5}
-                $visible={bub[6].visible}
-              >
-                <img src='/images/Activity-1.png' alt='' />
-              </PhotoBubble>
-            </BubblesColumn>
-
-            {/* Burbuja derecha — Join */}
-            <BubblesColumn $side='right'>
-              <PhotoBubble
-                ref={bub[7].ref}
-                $size={275}
-                $top='25%'
-                $glow='#06b6d4'
-                $border='#06b6d4'
-                $delay={0.9}
-                $visible={bub[7].visible}
-              >
-                <img src='/images/Gudtjanst.jpeg' alt='' />
-              </PhotoBubble>
-            </BubblesColumn>
-
-            <JoinCard>
-              <JoinTitle>Är du redo att hänga?</JoinTitle>
-              <JoinBody>
-                Ta med en kompis, eller kom själv. Ingen behöver känna sig ensam
-                här.
-              </JoinBody>
-              <JoinDetails>
-                <JoinDetail>
-                  <IconMapPin color='#a78bfa' />
-                  <span>Pingstkyrkan Elim, Trelleborg</span>
-                </JoinDetail>
-                <JoinDetail>
-                  <IconCalendar color='#f472b6' />
-                  <span>Varje fredag</span>
-                </JoinDetail>
-                <JoinDetail>
-                  <IconClock color='#22d3ee' />
-                  <span>Kl 19:00</span>
-                </JoinDetail>
-              </JoinDetails>
-              <JoinBtn href='/contact'>Kontakta oss</JoinBtn>
-            </JoinCard>
-          </JoinSection>
-        </JoinRevealInner>
-      </JoinReveal>
+      <NeonLightSection lit={lit} onToggle={() => setLit(v => !v)}>
+        <InviteTitle>Är du redo att hänga?</InviteTitle>
+        <InviteText>
+          Ta med en kompis, eller kom själv. Ingen behöver känna sig ensam här.
+        </InviteText>
+        <InviteDetails>
+          <InviteDetail $color='#a78bfa'>
+            <IconMapPin color='#a78bfa' />
+            Pingstkyrkan Elim, Trelleborg
+          </InviteDetail>
+          <InviteDetail $color='#f472b6'>
+            <IconCalendar color='#f472b6' />
+            Varje fredag
+          </InviteDetail>
+          <InviteDetail $color='#22d3ee'>
+            <IconClock color='#22d3ee' />
+            Kl 19:00
+          </InviteDetail>
+        </InviteDetails>
+        <InviteButton to='/contact'>Kontakta oss</InviteButton>
+      </NeonLightSection>
     </PageWrapper>
   );
 };
