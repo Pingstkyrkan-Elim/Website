@@ -343,3 +343,34 @@ class AlphaVideoTest(TestCase):
             format="json",
         )
         self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class TeamPastorTest(TestCase):
+    """The seeded pastor is Samir Clementsson, shown in the 'pastorer' section."""
+
+    def test_public_team_shows_current_pastor(self):
+        response = APIClient().get("/api/v1/team/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        members = data["results"] if isinstance(data, dict) else data
+        pastors = [m for m in members if m["section"] == "pastorer"]
+        self.assertEqual([m["name"] for m in pastors], ["Samir Clementsson"])
+        self.assertNotIn("Eriksson", str(members))
+
+    def test_migration_replaces_old_pastor(self):
+        from importlib import import_module
+
+        from django.apps import apps as django_apps
+
+        from .models import TeamMember
+
+        TeamMember.objects.filter(section="pastorer").update(
+            name="Thomas & Ingrid Eriksson", bio="Gammal text", section="pastor"
+        )
+        module = import_module("apps.core.migrations.0025_update_pastor")
+        module.update_pastor(django_apps, None)
+
+        pastor = TeamMember.objects.get(role="pastor")
+        self.assertEqual(pastor.name, "Samir Clementsson")
+        self.assertEqual(pastor.section, "pastorer")
+        self.assertTrue(pastor.bio.startswith("Samir Clementsson leder"))

@@ -95,13 +95,13 @@ function useInView(threshold = 0.12) {
 const FALLBACK: TeamMember[] = [
   {
     id: 1,
-    name: 'Samir & Sofia Clementsson',
+    name: 'Samir Clementsson',
     role: 'pastor',
     role_display: 'Pastor',
     section: 'pastorer',
     section_display: 'Pastorer',
     role_title: 'Pastor & föreståndare',
-    bio: 'Thomas och Ingrid Eriksson leder tillsammans Pingstkyrkan Elim i Trelleborg. Med ett hjärta för Guds folk och en vision för ett levande och öppet samfund, har de under många år byggt upp en gemenskap präglad av kärlek, tillhörighet och tro.',
+    bio: 'Samir Clementsson leder Pingstkyrkan Elim i Trelleborg. Med ett hjärta för Guds folk och en vision för ett levande och öppet samfund, har han under många år byggt upp en gemenskap präglad av kärlek, tillhörighet och tro.',
     photo: '/images/team-pastors.jpg',
     display_order: 1,
   },
