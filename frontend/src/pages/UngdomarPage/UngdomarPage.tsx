@@ -217,16 +217,6 @@ const TICKER_ITEMS = [
   'Fester', 'Ungdomar Elim', '13+ år', 'Fredag 19:00',
 ];
 
-const SLIDESHOW_IMAGES = [
-  '/images/historia/Music_groups.webp',
-  '/images/historia/Song_groups.webp',
-  '/images/historia/ElimPastors2.webp',
-  '/images/Gudtjanst.jpeg',
-  '/images/Activity-1.png',
-  '/images/Activity-2.png',
-  '/images/preteens-1.avif',
-  '/images/historia/PastorsSofiSamir.png',
-];
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -240,8 +230,6 @@ function tagColor(tag: string) {
 
 const UngdomarPage: React.FC = () => {
   const [countdown, setCountdown] = useState(getNextFridayCountdown());
-  const [slideIdx, setSlideIdx] = useState(0);
-  const [slideFade, setSlideFade] = useState(true);
   const [newsVisible, setNewsVisible] = useState(false);
 
   const { data: newsList = [] } = useQuery<UngdomarNews[]>('ungdomar-news', getUngdomarNews);
@@ -259,14 +247,6 @@ const UngdomarPage: React.FC = () => {
 
   useEffect(() => {
     const id = setInterval(() => setCountdown(getNextFridayCountdown()), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setSlideFade(false);
-      setTimeout(() => { setSlideIdx(i => (i + 1) % SLIDESHOW_IMAGES.length); setSlideFade(true); }, 400);
-    }, 3000);
     return () => clearInterval(id);
   }, []);
 
