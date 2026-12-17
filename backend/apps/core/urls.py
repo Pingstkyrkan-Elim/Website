@@ -87,12 +87,28 @@ urlpatterns = [
         name="portal-event-detail",
     ),
     # Pre-Teens news (public)
-    path("preteens-news/", views.PreTeensNewsListView.as_view(), name="preteens-news-list"),
+    path(
+        "preteens-news/",
+        views.PreTeensNewsListView.as_view(),
+        name="preteens-news-list",
+    ),
     # Portal — Pre-Teens news CRUD
-    path("portal/preteens-news/", views.PortalPreTeensNewsListCreateView.as_view(), name="portal-preteens-news-list"),
-    path("portal/preteens-news/<int:pk>/", views.PortalPreTeensNewsDetailView.as_view(), name="portal-preteens-news-detail"),
+    path(
+        "portal/preteens-news/",
+        views.PortalPreTeensNewsListCreateView.as_view(),
+        name="portal-preteens-news-list",
+    ),
+    path(
+        "portal/preteens-news/<int:pk>/",
+        views.PortalPreTeensNewsDetailView.as_view(),
+        name="portal-preteens-news-detail",
+    ),
     # Ungdomar news (public)
-    path("ungdomar-news/", views.UngdomarNewsListView.as_view(), name="ungdomar-news-list"),
+    path(
+        "ungdomar-news/",
+        views.UngdomarNewsListView.as_view(),
+        name="ungdomar-news-list",
+    ),
     # Portal — Ungdomar news CRUD (ungdomar group)
     path(
         "portal/ungdomar-news/",

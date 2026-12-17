@@ -17,12 +17,12 @@ from .models import (
     MissionCountry,
     NewsPost,
     PreTeensContent,
+    PreTeensNews,
     Program,
     SecondHandStore,
     Service,
     TeamMember,
     UngdomarNews,
-    PreTeensNews,
 )
 from .serializers import (
     AlphaPhotoSerializer,
@@ -36,12 +36,12 @@ from .serializers import (
     NewsPostSerializer,
     PortalEventSerializer,
     PreTeensContentSerializer,
+    PreTeensNewsSerializer,
     ProgramSerializer,
     SecondHandStoreSerializer,
     ServiceSerializer,
     TeamMemberSerializer,
     UngdomarNewsSerializer,
-    PreTeensNewsSerializer,
 )
 
 
@@ -438,6 +438,7 @@ class PortalUngdomarNewsDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 class PreTeensNewsListView(generics.ListAPIView):
     """List all active Pre-Teens news (public)"""
+
     queryset = PreTeensNews.objects.filter(is_active=True)
     serializer_class = PreTeensNewsSerializer
     permission_classes = [permissions.AllowAny]
@@ -445,6 +446,7 @@ class PreTeensNewsListView(generics.ListAPIView):
 
 class PortalPreTeensNewsListCreateView(generics.ListCreateAPIView):
     """List all Pre-Teens news or create a new one (pre-teens group only)"""
+
     queryset = PreTeensNews.objects.order_by("-created_at")
     serializer_class = PreTeensNewsSerializer
     permission_classes = [IsPreTeensUser]
@@ -452,6 +454,7 @@ class PortalPreTeensNewsListCreateView(generics.ListCreateAPIView):
 
 class PortalPreTeensNewsDetailView(generics.RetrieveUpdateDestroyAPIView):
     """Retrieve, update or delete a Pre-Teens news item (pre-teens group only)"""
+
     queryset = PreTeensNews.objects.all()
     serializer_class = PreTeensNewsSerializer
     permission_classes = [IsPreTeensUser]

@@ -30,7 +30,7 @@ jobs:
 
     - name: Install Python formatting tools
       run: |
-        pip install black isort flake8
+        pip install black==25.11.0 isort==6.1.0 flake8==7.3.0  # pinned so CI matches local formatting
 
     - name: Install frontend dependencies
       run: |
@@ -92,7 +92,7 @@ jobs:
 
     - name: Install formatting tools
       run: |
-        pip install black isort
+        pip install black==25.11.0 isort==6.1.0
         cd frontend && npm ci
 
     - name: Format Python code

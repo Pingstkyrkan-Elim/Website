@@ -578,7 +578,9 @@ class PreTeensContent(BaseModel):
 class UngdomarNews(BaseModel):
     """News and updates for Ungdomar (Youth) ministry"""
 
-    tag = models.CharField(max_length=80, help_text="Short label e.g. 'Nyhet', 'Event', 'Läger'")
+    tag = models.CharField(
+        max_length=80, help_text="Short label e.g. 'Nyhet', 'Event', 'Läger'"
+    )
     title = models.CharField(max_length=200)
     description = models.TextField()
     image = models.ImageField(upload_to="ungdomar/", blank=True, null=True)
