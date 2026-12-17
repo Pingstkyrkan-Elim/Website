@@ -3,11 +3,28 @@ import styled, { keyframes } from 'styled-components';
 // Full-page wrapper that holds the fixed background image across all sections
 export const HomePageWrapper = styled.div`
   position: relative;
-  background: url('/images/HomePage.png') center center / cover fixed;
+  background: url('/images/home-hero.webp') center center / cover fixed;
   background-color: #6a4820;
 
+  /* Mobile browsers ignore background-attachment: fixed, and "cover" on the
+     whole (very tall) page zooms into a tiny slice of the photo. Use a fixed
+     viewport-sized layer instead so the full church photo stays visible. */
   @media (max-width: 768px) {
-    background-attachment: scroll;
+    background: #6a4820;
+
+    &::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: url('/images/home-hero.webp') center center / cover no-repeat;
+      pointer-events: none;
+    }
+
+    & > * {
+      position: relative;
+      z-index: 1;
+    }
   }
 `;
 
