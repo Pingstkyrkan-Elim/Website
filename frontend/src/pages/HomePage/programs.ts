@@ -90,7 +90,7 @@ export const PROGRAMS: Program[] = [
     text: 'Vi studerar Bibeln tillsammans.',
     to: '/programs/ungdomstraffar#bibelstudier',
     linkLabel: 'Till Bibelstudier',
-    icon: 'book',
+    image: '/images/program-bibelstudie.webp',
     slot: { weekday: 3, hour: 18, minute: 0, durationMinutes: 60 },
   },
 ];
