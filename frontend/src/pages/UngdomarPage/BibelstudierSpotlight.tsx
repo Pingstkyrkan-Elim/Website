@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import styled, { createGlobalStyle, css, keyframes } from 'styled-components';
-import { formatUntil, nextWeekly } from './schedule';
+import { formatUntil, nextWeekly } from '../../utils/schedule';
 
 // Bibelstudier: every Wednesday at 18:00.
 export const BIBELSTUDIER_WEEKDAY = 3;

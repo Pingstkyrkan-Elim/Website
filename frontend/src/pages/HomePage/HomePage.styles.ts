@@ -636,17 +636,6 @@ export const CardContent = styled.p`
   text-shadow: 0 1px 4px rgba(60, 30, 0, 0.45);
 `;
 
-export const CardContentWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  text-align: center;
-  position: relative;
-  z-index: 2;
-`;
-
 export const ServiceTime = styled.div`
   background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(10px);

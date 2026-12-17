@@ -9,7 +9,7 @@ import NeonLightSection, {
   InviteTitle,
   ScreenGlow,
 } from './NeonLightSection';
-import { countdownParts, nextWeekly } from './schedule';
+import { countdownParts, nextWeekly } from '../../utils/schedule';
 import { getUngdomarNews, UngdomarNews } from '../../services/api';
 import {
   UngdomarFonts,
