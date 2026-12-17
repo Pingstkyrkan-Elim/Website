@@ -225,3 +225,57 @@ class PortalAuthenticatedTest(TestCase):
     def test_portal_events_authenticated(self):
         resp = self.client.get(reverse("portal-event-list"))
         self.assertNotEqual(resp.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class SeedMediaTest(TestCase):
+    """Team photos referenced by the 0018 seed must be copied into MEDIA_ROOT."""
+
+    def setUp(self):
+        import tempfile
+
+        from django.core.files.storage import FileSystemStorage
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.storage = FileSystemStorage(location=self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_copies_team_photos(self):
+        from .seeding import copy_seed_media
+
+        copied = copy_seed_media(storage=self.storage)
+
+        for name in ("team/pastors.jpg", "team/tilda.jpg", "team/board.jpg"):
+            self.assertIn(name, copied)
+            self.assertTrue(self.storage.exists(name))
+            self.assertGreater(self.storage.size(name), 0)
+
+    def test_does_not_overwrite_existing_photos(self):
+        from django.core.files.base import ContentFile
+
+        from .seeding import copy_seed_media
+
+        self.storage.save("team/pastors.jpg", ContentFile(b"uploaded via admin"))
+
+        copied = copy_seed_media(storage=self.storage)
+
+        self.assertNotIn("team/pastors.jpg", copied)
+        with self.storage.open("team/pastors.jpg") as fh:
+            self.assertEqual(fh.read(), b"uploaded via admin")
+
+    def test_is_idempotent(self):
+        from .seeding import copy_seed_media
+
+        copy_seed_media(storage=self.storage)
+        self.assertEqual(copy_seed_media(storage=self.storage), [])
+
+    def test_seeded_team_members_point_at_shipped_photos(self):
+        from .models import TeamMember
+        from .seeding import SEED_MEDIA_DIR
+
+        for member in TeamMember.objects.exclude(photo=""):
+            self.assertTrue(
+                (SEED_MEDIA_DIR / member.photo.name).is_file(),
+                f"{member.name}: {member.photo.name} is not in seed_media/",
+            )

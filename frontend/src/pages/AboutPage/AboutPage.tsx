@@ -35,6 +35,38 @@ const photoUrl = (photo: string | undefined): string => {
   return `/media/${photo}`;
 };
 
+// ── Photo with fallback ───────────────────────────────────────────────────────
+// If the uploaded photo fails to load (e.g. missing in media/), fall back to
+// the bundled image for that section; if that fails too, render nothing.
+
+export const SECTION_FALLBACK_PHOTO: Record<string, string> = {
+  pastorer: '/images/team-pastors.jpg',
+  ungdom: '/images/team-tilda.jpg',
+  styrelse: '/images/team-board.jpg',
+};
+
+export const MemberPhoto: React.FC<{ member: TeamMember }> = ({ member }) => {
+  const candidates = Array.from(
+    new Set(
+      [photoUrl(member.photo), SECTION_FALLBACK_PHOTO[member.section]].filter(
+        Boolean
+      )
+    )
+  );
+  const [index, setIndex] = useState(0);
+
+  if (index >= candidates.length) return null;
+
+  return (
+    <img
+      key={candidates[index]}
+      src={candidates[index]}
+      alt={member.name}
+      onError={() => setIndex(i => i + 1)}
+    />
+  );
+};
+
 // ── IntersectionObserver hook (callback-ref pattern) ─────────────────────────
 
 function useInView(threshold = 0.12) {
@@ -109,9 +141,7 @@ const PastorBlock: React.FC<{ member: TeamMember }> = ({ member }) => {
     <PastorSection>
       <PastorInner>
         <PastorImagePanel ref={img.ref} $visible={img.visible}>
-          {member.photo && (
-            <img src={photoUrl(member.photo)} alt={member.name} />
-          )}
+          {member.photo && <MemberPhoto member={member} />}
         </PastorImagePanel>
 
         <PastorTextPanel ref={text.ref} $visible={text.visible}>
@@ -152,9 +182,7 @@ const UngdomBlock: React.FC<{ member: TeamMember }> = ({ member }) => {
         </PastorTextPanel>
 
         <PastorImagePanel ref={img.ref} $visible={img.visible} $reversed>
-          {member.photo && (
-            <img src={photoUrl(member.photo)} alt={member.name} />
-          )}
+          {member.photo && <MemberPhoto member={member} />}
         </PastorImagePanel>
       </PastorInner>
     </PastorSection>
@@ -180,7 +208,7 @@ const StyrelseBlock: React.FC<{ member: TeamMember }> = ({ member }) => {
 
       {member.photo && (
         <StyrelseImageWrap ref={image.ref} $visible={image.visible}>
-          <img src={photoUrl(member.photo)} alt={member.name} />
+          <MemberPhoto member={member} />
         </StyrelseImageWrap>
       )}
 
