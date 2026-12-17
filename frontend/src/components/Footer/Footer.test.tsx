@@ -24,12 +24,12 @@ afterEach(() => {
   container.remove();
 });
 
-const renderFooter = () => {
+const renderFooter = (path = '/') => {
   // eslint-disable-next-line testing-library/no-unnecessary-act
   act(() =>
     root.render(
       <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[path]}>
           <Footer />
         </MemoryRouter>
       </QueryClientProvider>
@@ -103,4 +103,18 @@ test('falls back to execCommand when the Clipboard API is blocked', async () => 
   await act(async () => button.click());
   expect(execCommand).toHaveBeenCalledWith('copy');
   expect(button.textContent).toContain('Kopierat');
+});
+
+test.each([
+  ['/', true],
+  ['/contact', true],
+  ['/contact/', true],
+  ['/about', false],
+  ['/programs/ungdomstraffar', false],
+])('welcome band on %s shown: %s', (path, shown) => {
+  renderFooter(path);
+  expect(container.textContent?.includes('Fira gudstjänst')).toBe(shown);
+  // The rest of the footer is always there.
+  expect(container.textContent).toContain('Ge en gåva');
+  expect(container.textContent).toContain('Till toppen');
 });

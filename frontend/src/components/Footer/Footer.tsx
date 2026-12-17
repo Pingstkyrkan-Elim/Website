@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from 'react-query';
+import { useLocation } from 'react-router-dom';
 import { getChurchInfo } from '../../services/api';
 import {
   FooterWrapper,
@@ -52,6 +53,9 @@ const FALLBACK = {
   note: 'Märk med "gåva"',
   sundayService: '11:00',
 };
+
+/** Pages where the welcome band ("Fira gudstjänst med oss") is shown. */
+export const CTA_PATHS = ['/', '/contact'];
 
 export const mapsUrl = (address: string): string =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -205,6 +209,8 @@ const Copyable: React.FC<{ label: string; value: string }> = ({
 // ── Footer ────────────────────────────────────────────────────────────────────
 
 const Footer: React.FC = () => {
+  const { pathname } = useLocation();
+  const showCta = CTA_PATHS.includes(pathname.replace(/\/+$/, '') || '/');
   const { data: churchInfo } = useQuery({
     queryKey: ['churchInfo'],
     queryFn: getChurchInfo,
@@ -233,27 +239,29 @@ const Footer: React.FC = () => {
 
       <Container>
         {/* ── Welcome band ── */}
-        <CtaBand>
-          <div>
-            <CtaEyebrow>Välkommen</CtaEyebrow>
-            <CtaTitle>
-              Fira gudstjänst <em>med oss</em>
-            </CtaTitle>
-            <CtaText>
-              Varje söndag kl {sundayService} i Pingstkyrkan Elim, {city}.
-            </CtaText>
-          </div>
-          <CtaActions>
-            <PrimaryAction
-              href={mapLink}
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              Hitta hit <ArrowIcon />
-            </PrimaryAction>
-            <SecondaryAction to='/contact'>Kontakta oss</SecondaryAction>
-          </CtaActions>
-        </CtaBand>
+        {showCta && (
+          <CtaBand>
+            <div>
+              <CtaEyebrow>Välkommen</CtaEyebrow>
+              <CtaTitle>
+                Fira gudstjänst <em>med oss</em>
+              </CtaTitle>
+              <CtaText>
+                Varje söndag kl {sundayService} i Pingstkyrkan Elim, {city}.
+              </CtaText>
+            </div>
+            <CtaActions>
+              <PrimaryAction
+                href={mapLink}
+                target='_blank'
+                rel='noopener noreferrer'
+              >
+                Hitta hit <ArrowIcon />
+              </PrimaryAction>
+              <SecondaryAction to='/contact'>Kontakta oss</SecondaryAction>
+            </CtaActions>
+          </CtaBand>
+        )}
 
         <FooterGrid>
           {/* ── Brand ── */}
