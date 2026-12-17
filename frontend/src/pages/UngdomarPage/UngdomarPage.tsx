@@ -676,7 +676,7 @@ const UngdomarPage: React.FC = () => {
       {/* ── Instagram ─────────────────────────────────────────────────────── */}
       <InstagramSection>
         <InstagramLink
-          href='https://instagram.com'
+          href='https://www.instagram.com/ungaelim/'
           target='_blank'
           rel='noopener noreferrer'
         >
@@ -718,7 +718,7 @@ const UngdomarPage: React.FC = () => {
           </InstagramIcon>
           <InstagramText>
             <span>Följ oss på</span>
-            <strong>@ungdomar.elim</strong>
+            <strong>@ungaelim</strong>
           </InstagramText>
         </InstagramLink>
       </InstagramSection>
