@@ -106,7 +106,12 @@ const ProgramsShowcase: React.FC = () => {
           accessible links, so this one is hidden from screen readers. */}
       <Stage to={active.to} aria-hidden='true' tabIndex={-1}>
         {PROGRAMS.map(p => (
-          <Slide key={p.id} $on={p.id === active.id} data-program={p.id}>
+          <Slide
+            key={p.id}
+            $on={p.id === active.id}
+            $poster={p.poster?.background}
+            data-program={p.id}
+          >
             <Visual program={p} />
           </Slide>
         ))}
@@ -362,7 +367,7 @@ const Stage = styled(Link)`
   }
 `;
 
-const Slide = styled.div<{ $on: boolean }>`
+const Slide = styled.div<{ $on: boolean; $poster?: string }>`
   position: absolute;
   inset: 0;
   opacity: ${({ $on }) => ($on ? 1 : 0)};
@@ -377,6 +382,18 @@ const Slide = styled.div<{ $on: boolean }>`
     object-fit: cover;
     display: block;
   }
+
+  /* Posters are shown whole, above the caption bar, never cropped. */
+  ${({ $poster }) =>
+    $poster &&
+    css`
+      background: ${$poster};
+      padding: 1rem 1rem 5.2rem;
+
+      img {
+        object-fit: contain;
+      }
+    `}
 
   @media (prefers-reduced-motion: reduce) {
     transition: opacity 0.2s linear;

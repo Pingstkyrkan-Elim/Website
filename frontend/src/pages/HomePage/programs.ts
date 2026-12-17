@@ -19,6 +19,11 @@ export interface Program {
   to: string;
   linkLabel: string;
   image?: string;
+  /**
+   * Show the whole image in the large panel instead of cropping it (for
+   * posters with text), on this background colour.
+   */
+  poster?: { background: string };
   /** Shown instead of a photo when there is none */
   icon?: 'book';
   tag?: string;
@@ -80,6 +85,7 @@ export const PROGRAMS: Program[] = [
     to: '/events',
     linkLabel: 'Se Café Oasen i kalendern',
     image: '/images/program-cafe-oasen.webp',
+    poster: { background: '#262626' },
     slot: { weekday: 3, hour: 14, minute: 0, durationMinutes: 120 },
   },
   {
