@@ -274,8 +274,8 @@ const SecondHandPage: React.FC = () => {
               <FacebookCardHandle>Följ oss</FacebookCardHandle>
               <FacebookCardTitle>Se våra senaste fynd</FacebookCardTitle>
               <FacebookCardBody>
-                Nya artiklar kommer in varje vecka. Besök vår Facebook-sida
-                för uppdateringar, nyheter och de senaste fynden direkt från
+                Nya artiklar kommer in varje vecka. Besök vår Facebook-sida för
+                uppdateringar, nyheter och de senaste fynden direkt från
                 butiken.
               </FacebookCardBody>
               <FacebookCardDivider />

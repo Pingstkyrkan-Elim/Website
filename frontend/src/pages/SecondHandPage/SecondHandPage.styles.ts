@@ -447,7 +447,7 @@ export const FacebookCardTitle = styled.h3`
 `;
 
 export const FacebookCardBody = styled.p`
-  font-size: 1.0rem;
+  font-size: 1rem;
   line-height: 1.8;
   color: rgba(255, 255, 255, 0.55);
   margin: 0;

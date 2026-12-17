@@ -60,7 +60,11 @@ export const refreshAccessToken = (): Promise<string> => {
             .post<{
               access: string;
               refresh?: string;
-            }>(`${API_BASE_URL}/users/auth/refresh/`, { refresh }, { headers: { 'Content-Type': 'application/json' } })
+            }>(
+              `${API_BASE_URL}/users/auth/refresh/`,
+              { refresh },
+              { headers: { 'Content-Type': 'application/json' } }
+            )
             .then(({ data }) => {
               localStorage.setItem(ACCESS_TOKEN_KEY, data.access);
               // Only present if ROTATE_REFRESH_TOKENS is enabled on the backend
@@ -450,26 +454,47 @@ export interface UngdomarNews {
 }
 
 export const getUngdomarNews = async (): Promise<UngdomarNews[]> => {
-  const response = await api.get<{ count: number; results: UngdomarNews[] } | UngdomarNews[]>('/ungdomar-news/');
-  return Array.isArray(response.data) ? response.data : (response.data as any).results ?? [];
+  const response = await api.get<
+    { count: number; results: UngdomarNews[] } | UngdomarNews[]
+  >('/ungdomar-news/');
+  return Array.isArray(response.data)
+    ? response.data
+    : ((response.data as any).results ?? []);
 };
 
 export const portalGetUngdomarNews = async (): Promise<UngdomarNews[]> => {
-  const response = await api.get<{ count: number; results: UngdomarNews[] } | UngdomarNews[]>('/portal/ungdomar-news/');
-  return Array.isArray(response.data) ? response.data : (response.data as any).results ?? [];
+  const response = await api.get<
+    { count: number; results: UngdomarNews[] } | UngdomarNews[]
+  >('/portal/ungdomar-news/');
+  return Array.isArray(response.data)
+    ? response.data
+    : ((response.data as any).results ?? []);
 };
 
-export const portalCreateUngdomarNews = async (data: FormData): Promise<UngdomarNews> => {
-  const response = await api.post<UngdomarNews>('/portal/ungdomar-news/', data, {
-    headers: multipartHeaders,
-  });
+export const portalCreateUngdomarNews = async (
+  data: FormData
+): Promise<UngdomarNews> => {
+  const response = await api.post<UngdomarNews>(
+    '/portal/ungdomar-news/',
+    data,
+    {
+      headers: multipartHeaders,
+    }
+  );
   return response.data;
 };
 
-export const portalUpdateUngdomarNews = async (id: number, data: FormData): Promise<UngdomarNews> => {
-  const response = await api.patch<UngdomarNews>(`/portal/ungdomar-news/${id}/`, data, {
-    headers: multipartHeaders,
-  });
+export const portalUpdateUngdomarNews = async (
+  id: number,
+  data: FormData
+): Promise<UngdomarNews> => {
+  const response = await api.patch<UngdomarNews>(
+    `/portal/ungdomar-news/${id}/`,
+    data,
+    {
+      headers: multipartHeaders,
+    }
+  );
   return response.data;
 };
 
@@ -491,22 +516,37 @@ export interface PreTeensNews {
 }
 
 export const getPreTeensNews = async (): Promise<PreTeensNews[]> => {
-  const res = await api.get<{ count: number; results: PreTeensNews[] } | PreTeensNews[]>('/preteens-news/');
-  return Array.isArray(res.data) ? res.data : (res.data as any).results ?? [];
+  const res = await api.get<
+    { count: number; results: PreTeensNews[] } | PreTeensNews[]
+  >('/preteens-news/');
+  return Array.isArray(res.data) ? res.data : ((res.data as any).results ?? []);
 };
 
 export const portalGetPreTeensNews = async (): Promise<PreTeensNews[]> => {
-  const res = await api.get<{ count: number; results: PreTeensNews[] } | PreTeensNews[]>('/portal/preteens-news/');
-  return Array.isArray(res.data) ? res.data : (res.data as any).results ?? [];
+  const res = await api.get<
+    { count: number; results: PreTeensNews[] } | PreTeensNews[]
+  >('/portal/preteens-news/');
+  return Array.isArray(res.data) ? res.data : ((res.data as any).results ?? []);
 };
 
-export const portalCreatePreTeensNews = async (data: FormData): Promise<PreTeensNews> => {
-  const res = await api.post<PreTeensNews>('/portal/preteens-news/', data, { headers: multipartHeaders });
+export const portalCreatePreTeensNews = async (
+  data: FormData
+): Promise<PreTeensNews> => {
+  const res = await api.post<PreTeensNews>('/portal/preteens-news/', data, {
+    headers: multipartHeaders,
+  });
   return res.data;
 };
 
-export const portalUpdatePreTeensNews = async (id: number, data: FormData): Promise<PreTeensNews> => {
-  const res = await api.patch<PreTeensNews>(`/portal/preteens-news/${id}/`, data, { headers: multipartHeaders });
+export const portalUpdatePreTeensNews = async (
+  id: number,
+  data: FormData
+): Promise<PreTeensNews> => {
+  const res = await api.patch<PreTeensNews>(
+    `/portal/preteens-news/${id}/`,
+    data,
+    { headers: multipartHeaders }
+  );
   return res.data;
 };
 

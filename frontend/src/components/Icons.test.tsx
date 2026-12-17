@@ -10,7 +10,13 @@ test('IconFacebook is exported', () => {
 });
 
 test('core icons are still exported after IconFacebook addition', () => {
-  const { IconMapPin, IconPhone, IconMail, IconX, IconZoomIn } = require('./Icons');
+  const {
+    IconMapPin,
+    IconPhone,
+    IconMail,
+    IconX,
+    IconZoomIn,
+  } = require('./Icons');
   expect(IconMapPin).toBeDefined();
   expect(IconPhone).toBeDefined();
   expect(IconMail).toBeDefined();
