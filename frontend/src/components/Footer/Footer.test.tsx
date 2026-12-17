@@ -118,3 +118,15 @@ test.each([
   expect(container.textContent).toContain('Ge en gåva');
   expect(container.textContent).toContain('Till toppen');
 });
+
+test('Facebook icon links to the church page in a new tab', () => {
+  renderFooter();
+  const fb = container.querySelector<HTMLAnchorElement>(
+    'a[aria-label^="Pingstkyrkan Elim på Facebook"]'
+  )!;
+  expect(fb.getAttribute('href')).toBe(
+    'https://www.facebook.com/pingstkyrkanelimtrelleborg'
+  );
+  expect(fb.getAttribute('target')).toBe('_blank');
+  expect(fb.getAttribute('rel')).toBe('noopener noreferrer');
+});
