@@ -560,9 +560,32 @@ export const StepCard = styled.div`
   }
 `;
 
-export const StepEmoji = styled.div`
-  font-size: 2.6rem;
-  margin-bottom: 1rem;
+export const StepIcon = styled.div`
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #9a6b1f;
+  background: linear-gradient(
+    145deg,
+    rgba(212, 168, 83, 0.16),
+    rgba(180, 120, 20, 0.06)
+  );
+  border: 1px solid rgba(180, 140, 60, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition:
+    transform 0.26s ease,
+    background 0.26s ease,
+    color 0.26s ease;
+
+  ${StepCard}:hover & {
+    transform: scale(1.06);
+    color: #ffffff;
+    background: linear-gradient(145deg, #c9973f, #9a6b1f);
+  }
 `;
 
 export const StepTitle = styled.h3`
