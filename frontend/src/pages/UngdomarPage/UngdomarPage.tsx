@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from 'react-query';
+import BibelstudierSpotlight from './BibelstudierSpotlight';
+import NeonLightSection, { ScreenGlow } from './NeonLightSection';
+import { countdownParts, nextWeekly } from './schedule';
 import { getUngdomarNews, UngdomarNews } from '../../services/api';
 import {
   UngdomarFonts,
@@ -83,19 +86,7 @@ import {
 
 function getNextFridayCountdown() {
   const now = new Date();
-  const day = now.getDay();
-  const daysUntilFriday = (5 - day + 7) % 7 || 7;
-  const next = new Date(now);
-  next.setDate(now.getDate() + daysUntilFriday);
-  next.setHours(19, 0, 0, 0);
-  if (next <= now) next.setDate(next.getDate() + 7);
-  const diff = next.getTime() - now.getTime();
-  return {
-    d: Math.floor(diff / 86400000),
-    h: Math.floor((diff % 86400000) / 3600000),
-    m: Math.floor((diff % 3600000) / 60000),
-    s: Math.floor((diff % 60000) / 1000),
-  };
+  return countdownParts(nextWeekly(now, 5, 19).getTime() - now.getTime());
 }
 function pad(n: number) {
   return String(n).padStart(2, '0');
@@ -301,7 +292,7 @@ const ACTIVITIES = [
     icon: <IconBook color='#84cc16' />,
     title: 'Bibelstudier',
     desc: 'Inga tråkiga lektioner. Äkta frågor, äkta svar, äkta samtal om tro, tvivel och det som verkligen spelar roll.',
-    tag: 'Regelbundet',
+    tag: 'Onsdagar 18:00',
     tagColor: '#84cc16',
     accent: 'linear-gradient(135deg, #84cc16, #4d7c0f)',
     bg: 'rgba(132,204,22,0.12)',
@@ -313,7 +304,7 @@ const TICKER_ITEMS = [
   'Läger',
   'Gemenskap',
   'Events',
-  'Bibelstudier',
+  'Bibelstudier onsdag 18:00',
   'Fester',
   'Ungdomar Elim',
   '13+ år',
@@ -338,6 +329,7 @@ function tagColor(tag: string) {
 const UngdomarPage: React.FC = () => {
   const [countdown, setCountdown] = useState(getNextFridayCountdown());
   const [newsVisible, setNewsVisible] = useState(false);
+  const [lit, setLit] = useState(false);
 
   const { data: newsList = [] } = useQuery<UngdomarNews[]>(
     'ungdomar-news',
@@ -365,6 +357,7 @@ const UngdomarPage: React.FC = () => {
   return (
     <PageWrapper>
       <UngdomarFonts />
+      <ScreenGlow $lit={lit} aria-hidden='true' />
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <HeroSection>
@@ -501,6 +494,9 @@ const UngdomarPage: React.FC = () => {
           ))}
         </TickerInner>
       </TickerBar>
+
+      {/* ── Bibelstudier (onsdagar 18:00) ──────────────────────────────────── */}
+      <BibelstudierSpotlight />
 
       {/* ── About ─────────────────────────────────────────────────────────── */}
       <AboutSection>
@@ -677,6 +673,9 @@ const UngdomarPage: React.FC = () => {
         </ActivitiesGrid>
       </ActivitiesSection>
 
+      {/* ── Du är världens ljus — Tänd ljuset ──────────────────────────────── */}
+      <NeonLightSection lit={lit} onToggle={() => setLit(v => !v)} />
+
       {/* ── Instagram ─────────────────────────────────────────────────────── */}
       <InstagramSection>
         <InstagramLink
@@ -776,6 +775,7 @@ const UngdomarPage: React.FC = () => {
             <InfoBoxTitle>När</InfoBoxTitle>
             <InfoBoxText>
               Fredagar kl 19:00. Dyk in, ta det lugnt, stanna så länge du vill.
+              Bibelstudier onsdagar kl 18:00.
             </InfoBoxText>
           </InfoBox>
           <InfoBox $accent='#06b6d4'>
