@@ -323,14 +323,14 @@ const UngdomarPage: React.FC = () => {
       <AboutSection>
         {/* Burbuja izquierda — About */}
         <BubblesColumn $side="left">
-          <PhotoBubble ref={bub[0].ref} $size={300} $top="15%" $nudge="8%" $glow="#8b5cf6" $border="#8b5cf6" $delay={0} $visible={bub[0].visible}>
+          <PhotoBubble ref={bub[0].ref} $size={300} $top="15%" $glow="#8b5cf6" $border="#8b5cf6" $delay={0} $visible={bub[0].visible}>
             <img src="/images/historia/Music_groups.webp" alt="" />
           </PhotoBubble>
         </BubblesColumn>
 
         {/* Burbuja derecha — About */}
         <BubblesColumn $side="right">
-          <PhotoBubble ref={bub[1].ref} $size={280} $top="30%" $nudge="20%" $glow="#ec4899" $border="#ec4899" $delay={0.4} $visible={bub[1].visible}>
+          <PhotoBubble ref={bub[1].ref} $size={280} $top="30%" $glow="#ec4899" $border="#ec4899" $delay={0.4} $visible={bub[1].visible}>
             <img src="/images/ungdomar-1.jpeg" alt="" />
           </PhotoBubble>
         </BubblesColumn>
@@ -389,14 +389,14 @@ const UngdomarPage: React.FC = () => {
       <ActivitiesSection id="activities">
         {/* Burbuja izquierda — Activities */}
         <BubblesColumn $side="left">
-          <PhotoBubble ref={bub[2].ref} $size={290} $top="10%" $nudge="25%" $glow="#06b6d4" $border="#06b6d4" $delay={0.3} $visible={bub[2].visible}>
+          <PhotoBubble ref={bub[2].ref} $size={290} $top="10%" $glow="#06b6d4" $border="#06b6d4" $delay={0.3} $visible={bub[2].visible}>
             <img src="/images/historia/Song_groups.webp" alt="" />
           </PhotoBubble>
         </BubblesColumn>
 
         {/* Burbuja derecha — Activities */}
         <BubblesColumn $side="right">
-          <PhotoBubble ref={bub[3].ref} $size={310} $top="35%" $nudge="5%" $glow="#84cc16" $border="#84cc16" $delay={0.6} $visible={bub[3].visible}>
+          <PhotoBubble ref={bub[3].ref} $size={310} $top="35%" $glow="#84cc16" $border="#84cc16" $delay={0.6} $visible={bub[3].visible}>
             <img src="/images/historia/ElimPastors2.webp" alt="" />
           </PhotoBubble>
         </BubblesColumn>
@@ -447,17 +447,17 @@ const UngdomarPage: React.FC = () => {
       </InstagramSection>
 
       {/* ── Info boxes ────────────────────────────────────────────────────── */}
-      <InfoSection style={{ position: 'relative', overflow: 'visible' }}>
+      <InfoSection>
         {/* Burbuja izquierda — Info */}
         <BubblesColumn $side="left">
-          <PhotoBubble ref={bub[4].ref} $size={285} $top="5%" $nudge="15%" $glow="#ec4899" $border="#ec4899" $delay={0.2} $visible={bub[4].visible}>
+          <PhotoBubble ref={bub[4].ref} $size={285} $top="5%" $glow="#ec4899" $border="#ec4899" $delay={0.2} $visible={bub[4].visible}>
             <img src="/images/preteens-1.avif" alt="" />
           </PhotoBubble>
         </BubblesColumn>
 
         {/* Burbuja derecha — Info */}
         <BubblesColumn $side="right">
-          <PhotoBubble ref={bub[5].ref} $size={295} $top="10%" $nudge="30%" $glow="#8b5cf6" $border="#8b5cf6" $delay={0.7} $visible={bub[5].visible}>
+          <PhotoBubble ref={bub[5].ref} $size={295} $top="10%" $glow="#8b5cf6" $border="#8b5cf6" $delay={0.7} $visible={bub[5].visible}>
             <img src="/images/historia/PastorsSofiSamir.png" alt="" />
           </PhotoBubble>
         </BubblesColumn>
@@ -485,14 +485,14 @@ const UngdomarPage: React.FC = () => {
       <JoinSection>
         {/* Burbuja izquierda — Join */}
         <BubblesColumn $side="left">
-          <PhotoBubble ref={bub[6].ref} $size={300} $top="20%" $nudge="5%" $glow="#84cc16" $border="#84cc16" $delay={0.5} $visible={bub[6].visible}>
+          <PhotoBubble ref={bub[6].ref} $size={300} $top="20%" $glow="#84cc16" $border="#84cc16" $delay={0.5} $visible={bub[6].visible}>
             <img src="/images/Activity-1.png" alt="" />
           </PhotoBubble>
         </BubblesColumn>
 
         {/* Burbuja derecha — Join */}
         <BubblesColumn $side="right">
-          <PhotoBubble ref={bub[7].ref} $size={275} $top="25%" $nudge="18%" $glow="#06b6d4" $border="#06b6d4" $delay={0.9} $visible={bub[7].visible}>
+          <PhotoBubble ref={bub[7].ref} $size={275} $top="25%" $glow="#06b6d4" $border="#06b6d4" $delay={0.9} $visible={bub[7].visible}>
             <img src="/images/Gudtjanst.jpeg" alt="" />
           </PhotoBubble>
         </BubblesColumn>

@@ -426,6 +426,7 @@ export const AboutSection = styled.section`
   padding: 7rem 2rem;
   position: relative;
   overflow: visible;
+  isolation: isolate;
 
   &::before {
     content: '';
@@ -667,6 +668,7 @@ export const ActivitiesSection = styled.section`
   padding: 6rem 2rem;
   position: relative;
   overflow: visible;
+  isolation: isolate;
 `;
 
 export const SectionHeader = styled.div`
@@ -897,6 +899,9 @@ export const JoinBtn = styled.a`
 
 export const InfoSection = styled.section`
   padding: 3rem 2rem 6rem;
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
 `;
 
 export const InfoGrid = styled.div`
@@ -954,17 +959,20 @@ const bubbleReveal = keyframes`
 `;
 
 // BubblesColumn wraps ONE bubble — placed per-section, per-side
+// Decorative photo bubbles live only in the empty side margins next to the
+// 1100px content column: they shrink to fit the margin, sit behind the
+// content (the host section isolates the stacking context) and are hidden
+// when the margins are too narrow to hold them without covering anything.
 export const BubblesColumn = styled.div<{ $side: 'left' | 'right' }>`
   position: absolute;
   top: 0;
   bottom: 0;
-  ${({ $side }) => $side}: 0;
-  width: calc((100% - 1100px) / 2);
-  min-width: 220px;
+  ${({ $side }) => $side}: 16px;
+  width: calc((100% - 1100px) / 2 - 40px);
   pointer-events: none;
-  z-index: 3;
+  z-index: -1;
 
-  @media (max-width: 1300px) {
+  @media (max-width: 1500px) {
     display: none;
   }
 `;
@@ -972,7 +980,6 @@ export const BubblesColumn = styled.div<{ $side: 'left' | 'right' }>`
 interface PhotoBubbleProps {
   $size: number;
   $top: string;
-  $nudge: string;   // horizontal offset within column, e.g. "15%", "60%", "-10px"
   $glow: string;
   $delay: number;
   $border: string;
@@ -982,16 +989,17 @@ interface PhotoBubbleProps {
 export const PhotoBubble = styled.div<PhotoBubbleProps>`
   position: absolute;
   top: ${({ $top }) => $top};
-  left: ${({ $nudge }) => $nudge};
-  width: ${({ $size }) => $size}px;
-  height: ${({ $size }) => $size}px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(${({ $size }) => Math.round($size * 0.85)}px, 100%);
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   overflow: hidden;
   border: 3px solid ${({ $border }) => $border};
   box-shadow:
-    0 0 24px ${({ $glow }) => $glow},
-    0 0 70px ${({ $glow }) => $glow}80,
-    0 0 120px ${({ $glow }) => $glow}35,
+    0 0 18px ${({ $glow }) => $glow}99,
+    0 0 48px ${({ $glow }) => $glow}40,
     inset 0 0 30px rgba(0,0,0,0.45);
   opacity: 0;
   animation: ${bubbleReveal} 0.9s cubic-bezier(0.22,1,0.36,1) ${({ $delay }) => $delay * 0.25}s both,
