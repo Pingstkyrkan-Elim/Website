@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import ProgramsBento from './ProgramsBento';
+import ProgramsShowcase from './ProgramsShowcase';
 import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 import { IconMapPin } from '../../components/Icons';
@@ -188,7 +188,7 @@ const HomePage: React.FC = () => {
           </>
 
           <SectionTitle>Våra Program</SectionTitle>
-          <ProgramsBento />
+          <ProgramsShowcase />
         </Container>
       </ContentSection>
 

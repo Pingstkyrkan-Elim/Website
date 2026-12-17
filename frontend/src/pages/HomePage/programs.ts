@@ -19,9 +19,8 @@ export interface Program {
   to: string;
   linkLabel: string;
   image?: string;
-  /** CSS object-position for the photo crop */
-  focus?: string;
-  icon?: 'coffee' | 'book';
+  /** Shown instead of a photo when there is none */
+  icon?: 'book';
   tag?: string;
   slot?: WeeklySlot;
 }
@@ -80,7 +79,7 @@ export const PROGRAMS: Program[] = [
     text: 'En mötesplats för alla generationer.',
     to: '/events',
     linkLabel: 'Se Café Oasen i kalendern',
-    icon: 'coffee',
+    image: '/images/program-cafe-oasen.webp',
     slot: { weekday: 3, hour: 14, minute: 0, durationMinutes: 120 },
   },
   {
