@@ -769,71 +769,139 @@ export const ActivitiesGrid = styled.div`
 
 interface ActivityCardProps {
   $accent: string;
+  $color: string;
   $visible?: boolean;
 }
 
 export const ActivityCard = styled.div<ActivityCardProps>`
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #0f0b1c;
+  border: 1px solid ${({ $color }) => $color}55;
   border-radius: 24px;
-  padding: 2.2rem 2rem;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   cursor: default;
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
   transform: ${({ $visible }) =>
     $visible ? 'translateY(0)' : 'translateY(30px)'};
   transition:
     opacity 0.6s ease,
-    transform 0.6s ease,
+    transform 0.4s ease,
     border-color 0.3s,
-    background 0.3s;
+    box-shadow 0.35s;
 
-  &::before {
+  &::after {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
+    bottom: -60px;
+    right: -60px;
+    width: 180px;
+    height: 180px;
+    z-index: -1;
+    border-radius: 50%;
     background: ${({ $accent }) => $accent};
-    border-radius: 2px 2px 0 0;
+    opacity: 0.08;
+    filter: blur(34px);
+    transition: opacity 0.3s;
+  }
+
+  &:hover {
+    transform: translateY(-6px);
+    border-color: ${({ $color }) => $color};
+    box-shadow:
+      0 0 40px ${({ $color }) => $color}55,
+      0 30px 60px rgba(0, 0, 0, 0.5);
+
+    &::after {
+      opacity: 0.16;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 0.6s ease;
+    &:hover {
+      transform: none;
+    }
+  }
+`;
+
+/* Photo on top with a neon line in the card's colour along its bottom edge. */
+export const ActivityMedia = styled.div<{ $color: string }>`
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 1s ease;
+  }
+
+  ${ActivityCard}:hover & img {
+    transform: scale(1.07);
   }
 
   &::after {
     content: '';
     position: absolute;
-    top: -60px;
-    right: -60px;
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
-    background: ${({ $accent }) => $accent};
-    opacity: 0.06;
-    filter: blur(30px);
-    transition: opacity 0.3s;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, #0f0b1c 100%);
   }
 
-  &:hover {
-    border-color: rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.05);
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    z-index: 2;
+    background: ${({ $color }) => $color};
+    box-shadow:
+      0 0 18px ${({ $color }) => $color},
+      0 0 4px ${({ $color }) => $color};
+  }
 
-    &::after {
-      opacity: 0.12;
+  @media (max-width: 768px) {
+    height: 180px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+    ${ActivityCard}:hover & img {
+      transform: none;
     }
   }
 `;
 
-export const ActivityIcon = styled.div<{ $bg: string }>`
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: ${({ $bg }) => $bg};
+export const ActivityBody = styled.div`
+  position: relative;
+  z-index: 2;
+  margin-top: -28px;
+  padding: 0 2rem 2rem;
+
+  @media (max-width: 768px) {
+    padding: 0 1.4rem 1.6rem;
+  }
+`;
+
+export const ActivityIcon = styled.div<{ $bg: string; $color: string }>`
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background:
+    linear-gradient(${({ $bg }) => $bg}, ${({ $bg }) => $bg}), #0f0b1c;
+  border: 1px solid ${({ $color }) => $color}99;
+  box-shadow: 0 0 22px ${({ $color }) => $color}66;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.6rem;
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.1rem;
 `;
 
 export const ActivityTitle = styled.h3`
@@ -847,22 +915,27 @@ export const ActivityTitle = styled.h3`
 
 export const ActivityDesc = styled.p`
   font-size: 0.92rem;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.6);
   line-height: 1.65;
   margin: 0;
 `;
 
+/* Sits on the photo, top-left. */
 export const ActivityTag = styled.span<{ $color: string }>`
-  display: inline-block;
-  margin-top: 1.2rem;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: ${({ $color }) => $color};
-  background: ${({ $color }) => $color}18;
-  border: 1px solid ${({ $color }) => $color}30;
-  padding: 0.25rem 0.7rem;
+  background: rgba(6, 4, 15, 0.72);
+  border: 1px solid ${({ $color }) => $color}99;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 0.35rem 0.75rem;
   border-radius: 100px;
 `;
 
