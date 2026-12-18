@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from 'react-query';
 import BibelstudierSpotlight from './BibelstudierSpotlight';
+import UngdomarStories from './UngdomarStories';
 import NeonLightSection, {
   InviteButton,
   InviteDetail,
@@ -23,8 +24,6 @@ import {
   NewsTitle,
   NewsDesc,
   NewsImage,
-  BubblesColumn,
-  PhotoBubble,
   PhotoSlideshow,
   SlideshowImg,
   AboutInner,
@@ -61,10 +60,6 @@ import {
   InfoBoxTitle,
   InfoGrid,
   InfoSection,
-  InstagramSection,
-  InstagramLink,
-  InstagramIcon,
-  InstagramText,
   PageWrapper,
   ScanLine,
   SectionBody,
@@ -342,9 +337,6 @@ const UngdomarPage: React.FC = () => {
   const act3 = useVisible();
   const actRefs = [act0, act1, act2, act3];
 
-  // One ref per bubble across sections
-  const bub = Array.from({ length: 6 }, () => useVisible(0.05)); // eslint-disable-line react-hooks/rules-of-hooks
-
   useEffect(() => {
     if (newsList.length > 0) setNewsVisible(true);
   }, [newsList]);
@@ -497,36 +489,6 @@ const UngdomarPage: React.FC = () => {
 
       {/* ── About ─────────────────────────────────────────────────────────── */}
       <AboutSection>
-        {/* Burbuja izquierda — About */}
-        <BubblesColumn $side='left'>
-          <PhotoBubble
-            ref={bub[0].ref}
-            $size={300}
-            $top='15%'
-            $glow='#8b5cf6'
-            $border='#8b5cf6'
-            $delay={0}
-            $visible={bub[0].visible}
-          >
-            <img src='/images/historia/Music_groups.webp' alt='' />
-          </PhotoBubble>
-        </BubblesColumn>
-
-        {/* Burbuja derecha — About */}
-        <BubblesColumn $side='right'>
-          <PhotoBubble
-            ref={bub[1].ref}
-            $size={280}
-            $top='30%'
-            $glow='#ec4899'
-            $border='#ec4899'
-            $delay={0.4}
-            $visible={bub[1].visible}
-          >
-            <img src='/images/ungdomar-1.jpeg' alt='' />
-          </PhotoBubble>
-        </BubblesColumn>
-
         <AboutInner>
           <AboutText>
             <SectionEyebrow>Vilka är vi</SectionEyebrow>
@@ -614,36 +576,6 @@ const UngdomarPage: React.FC = () => {
 
       {/* ── Activities ────────────────────────────────────────────────────── */}
       <ActivitiesSection id='activities'>
-        {/* Burbuja izquierda — Activities */}
-        <BubblesColumn $side='left'>
-          <PhotoBubble
-            ref={bub[2].ref}
-            $size={290}
-            $top='10%'
-            $glow='#06b6d4'
-            $border='#06b6d4'
-            $delay={0.3}
-            $visible={bub[2].visible}
-          >
-            <img src='/images/historia/Song_groups.webp' alt='' />
-          </PhotoBubble>
-        </BubblesColumn>
-
-        {/* Burbuja derecha — Activities */}
-        <BubblesColumn $side='right'>
-          <PhotoBubble
-            ref={bub[3].ref}
-            $size={310}
-            $top='35%'
-            $glow='#84cc16'
-            $border='#84cc16'
-            $delay={0.6}
-            $visible={bub[3].visible}
-          >
-            <img src='/images/historia/ElimPastors2.webp' alt='' />
-          </PhotoBubble>
-        </BubblesColumn>
-
         <SectionHeader>
           <SectionEyebrow>Vad vi gör</SectionEyebrow>
           <SectionTitle>
@@ -673,88 +605,11 @@ const UngdomarPage: React.FC = () => {
         </ActivitiesGrid>
       </ActivitiesSection>
 
-      {/* ── Instagram ─────────────────────────────────────────────────────── */}
-      <InstagramSection>
-        <InstagramLink
-          href='https://www.instagram.com/ungaelim/'
-          target='_blank'
-          rel='noopener noreferrer'
-        >
-          <InstagramIcon>
-            <svg viewBox='0 0 24 24' fill='none'>
-              <rect
-                x='2'
-                y='2'
-                width='20'
-                height='20'
-                rx='6'
-                stroke='url(#igGrad)'
-                strokeWidth='1.8'
-              />
-              <circle
-                cx='12'
-                cy='12'
-                r='5'
-                stroke='url(#igGrad)'
-                strokeWidth='1.8'
-              />
-              <circle cx='17.5' cy='6.5' r='1.2' fill='url(#igGrad)' />
-              <defs>
-                <linearGradient
-                  id='igGrad'
-                  x1='2'
-                  y1='22'
-                  x2='22'
-                  y2='2'
-                  gradientUnits='userSpaceOnUse'
-                >
-                  <stop offset='0%' stopColor='#f9a825' />
-                  <stop offset='35%' stopColor='#ec4899' />
-                  <stop offset='70%' stopColor='#8b5cf6' />
-                  <stop offset='100%' stopColor='#06b6d4' />
-                </linearGradient>
-              </defs>
-            </svg>
-          </InstagramIcon>
-          <InstagramText>
-            <span>Följ oss på</span>
-            <strong>@ungaelim</strong>
-          </InstagramText>
-        </InstagramLink>
-      </InstagramSection>
+      {/* ── Instagram stories ───────────────────────────────────────────── */}
+      <UngdomarStories />
 
       {/* ── Info boxes ────────────────────────────────────────────────────── */}
       <InfoSection>
-        {/* Burbuja izquierda — Info */}
-        <BubblesColumn $side='left'>
-          <PhotoBubble
-            ref={bub[4].ref}
-            $size={285}
-            $top='5%'
-            $glow='#ec4899'
-            $border='#ec4899'
-            $delay={0.2}
-            $visible={bub[4].visible}
-          >
-            <img src='/images/preteens-1.avif' alt='' />
-          </PhotoBubble>
-        </BubblesColumn>
-
-        {/* Burbuja derecha — Info */}
-        <BubblesColumn $side='right'>
-          <PhotoBubble
-            ref={bub[5].ref}
-            $size={295}
-            $top='10%'
-            $glow='#8b5cf6'
-            $border='#8b5cf6'
-            $delay={0.7}
-            $visible={bub[5].visible}
-          >
-            <img src='/images/historia/PastorsSofiSamir.png' alt='' />
-          </PhotoBubble>
-        </BubblesColumn>
-
         <InfoGrid>
           <InfoBox $accent='#8b5cf6'>
             <InfoBoxIcon>
