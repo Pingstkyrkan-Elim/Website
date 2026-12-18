@@ -13,41 +13,59 @@ export interface Story {
   image: string;
   title: string;
   text: string;
-  /** Small "time ago" label, as on Instagram */
-  ago: string;
+  /** CSS object-position, for photos that are not portrait */
+  focus?: string;
 }
 
-/** Swap these for real photos from @ungaelim (portrait 9:16 works best). */
+const DIR = '/images/ungdomar-stories';
+
+/** Photos from @ungaelim. Portrait (9:16) photos fill the phone best. */
 export const STORIES: Story[] = [
   {
-    image: '/images/ungdomar-1.jpeg',
-    title: 'Fredag kväll 🔥',
-    text: 'Fullt hus på Fredagsträffen',
-    ago: '2 d',
+    image: `${DIR}/fredagsgang.webp`,
+    title: 'Fredagsgänget',
+    text: 'Varje fredag kl 19:00 – kom som du är',
   },
   {
-    image: '/images/program-alpha.webp',
-    title: 'Nya vänner',
-    text: 'Alla är välkomna – ingen behöver vara ensam',
-    ago: '4 d',
+    image: `${DIR}/temafest.webp`,
+    title: 'Temafest 🤠',
+    text: 'Rosa hattar och massor av skratt',
   },
   {
-    image: '/images/preteens-hero.jpg',
-    title: 'Sommarläger ☀️',
-    text: 'Minnen för livet',
-    ago: '1 v',
+    image: `${DIR}/konsert.webp`,
+    title: 'Follow Jesus 🔥',
+    text: 'Full fart framför scenen',
   },
   {
-    image: '/images/program-bibelstudie.webp',
-    title: 'Onsdag 18:00',
-    text: 'Bibelstudier – äkta frågor, äkta svar',
-    ago: '1 v',
+    image: `${DIR}/lager.webp`,
+    title: 'Läger ⛺',
+    text: 'Dragkamp, lek och nya vänner',
   },
   {
-    image: '/images/program-kraftkallan.webp',
-    title: 'Bön',
-    text: 'Vi ber för varandra',
-    ago: '2 v',
+    image: `${DIR}/midsommar.webp`,
+    title: 'Midsommar 🌼',
+    text: 'Blommor, vänner och sommarkväll',
+    focus: '45% center',
+  },
+  {
+    image: `${DIR}/midsommarlunch.webp`,
+    title: 'Midsommarlunch 🇸🇪',
+    text: 'To: you – from: Ungaelim',
+  },
+  {
+    image: `${DIR}/lovsang.webp`,
+    title: 'Lovsång 🎶',
+    text: 'Kom – det finns plats för dig',
+  },
+  {
+    image: `${DIR}/utomhusmote.webp`,
+    title: 'Utomhusmöte',
+    text: 'Jesus is King ❤️',
+  },
+  {
+    image: `${DIR}/kvallsaventyr.webp`,
+    title: 'Kvällsäventyr 🌙',
+    text: 'Gänget samlat',
   },
 ];
 
@@ -121,7 +139,12 @@ const UngdomarStories: React.FC<{ stories?: Story[] }> = ({
             onClick={() => go(i)}
             aria-label={`Visa story: ${stories[i].title}`}
           >
-            <img src={stories[i].image} alt='' loading='lazy' />
+            <img
+              src={stories[i].image}
+              style={{ objectPosition: stories[i].focus ?? 'center' }}
+              alt=''
+              loading='lazy'
+            />
           </Side>
         ))}
 
@@ -134,6 +157,7 @@ const UngdomarStories: React.FC<{ stories?: Story[] }> = ({
               <Slide
                 key={s.image + i}
                 src={s.image}
+                style={{ objectPosition: s.focus ?? 'center' }}
                 alt={i === index ? `${s.title} – ${s.text}` : ''}
                 aria-hidden={i !== index}
                 $on={i === index}
@@ -164,7 +188,6 @@ const UngdomarStories: React.FC<{ stories?: Story[] }> = ({
                 <span>UE</span>
               </Avatar>
               {INSTAGRAM_HANDLE}
-              <small>{story.ago}</small>
             </Who>
 
             <Caption aria-live='polite'>
@@ -428,11 +451,6 @@ const Who = styled.div`
   gap: 0.5rem;
   font-size: 0.82rem;
   font-weight: 600;
-
-  small {
-    font-weight: 400;
-    opacity: 0.7;
-  }
 `;
 
 const Avatar = styled.span`
