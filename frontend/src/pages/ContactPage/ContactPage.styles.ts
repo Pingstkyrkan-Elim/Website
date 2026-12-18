@@ -27,8 +27,8 @@ export const PageWrapper = styled.div`
 export const Hero = styled.section`
   min-height: 60vh;
   background:
-    linear-gradient(rgba(10, 8, 6, 0.7), rgba(10, 8, 6, 0.7)),
-    url('/images/kontakt-hero.avif') center 40% / cover no-repeat fixed;
+    linear-gradient(rgba(10, 8, 6, 0.6), rgba(10, 8, 6, 0.6)),
+    url('/images/kontakt-kyrkan.webp') 58% 25% / cover no-repeat;
   display: flex;
   flex-direction: column;
   align-items: center;
