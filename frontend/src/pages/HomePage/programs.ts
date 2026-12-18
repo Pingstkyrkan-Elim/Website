@@ -30,41 +30,8 @@ export interface Program {
   slot?: WeeklySlot;
 }
 
+// Weekly programs in weekday order (Tue → Fri); the Alpha course has no fixed day, so it comes last.
 export const PROGRAMS: Program[] = [
-  {
-    id: 'ungdomstraffar',
-    title: 'Ungdomsträffar',
-    when: 'Fre 19:00',
-    whenLong: 'Fredagar kl 19:00',
-    text: 'Möte, gemenskap och aktiviteter för dig mellan 13 och 25 år. Häng på!',
-    to: '/programs/ungdomstraffar',
-    linkLabel: 'Till Ungdomsträffar',
-    image: '/images/program-ungdomar.webp',
-    tag: '13–25 år',
-    slot: { weekday: 5, hour: 19, minute: 0, durationMinutes: 150 },
-  },
-  {
-    id: 'alpha',
-    title: 'Alpha',
-    when: 'Kurs · 13 veckor',
-    whenLong: 'En kurs på cirka 13 veckor',
-    text: 'Samtal kring livets stora frågor och vad kristen tro kan betyda för dig.',
-    to: '/programs/alpha-kurs',
-    linkLabel: 'Till Alpha',
-    image: '/images/program-alpha.webp',
-  },
-  {
-    id: 'pre-teens',
-    title: 'Pre-Teens',
-    when: 'Tor 17:30',
-    whenLong: 'Torsdagar kl 17:30–19:00',
-    text: 'Lek, gemenskap och pyssel för 10–13 år.',
-    to: '/programs/pre-teens',
-    linkLabel: 'Till Pre-Teens',
-    image: '/images/program-preteens.webp',
-    tag: '10–13 år',
-    slot: { weekday: 4, hour: 17, minute: 30, durationMinutes: 90 },
-  },
   {
     id: 'kraftkallan',
     title: 'Kraftkällan',
@@ -98,6 +65,40 @@ export const PROGRAMS: Program[] = [
     linkLabel: 'Till Bibelstudier',
     image: '/images/program-bibelstudie.webp',
     slot: { weekday: 3, hour: 18, minute: 0, durationMinutes: 60 },
+  },
+  {
+    id: 'pre-teens',
+    title: 'Pre-Teens',
+    when: 'Tor 17:30',
+    whenLong: 'Torsdagar kl 17:30–19:00',
+    text: 'Lek, gemenskap och pyssel för 10–13 år.',
+    to: '/programs/pre-teens',
+    linkLabel: 'Till Pre-Teens',
+    image: '/images/program-preteens.webp',
+    tag: '10–13 år',
+    slot: { weekday: 4, hour: 17, minute: 30, durationMinutes: 90 },
+  },
+  {
+    id: 'ungdomstraffar',
+    title: 'Ungdomsträffar',
+    when: 'Fre 19:00',
+    whenLong: 'Fredagar kl 19:00',
+    text: 'Möte, gemenskap och aktiviteter för dig mellan 13 och 25 år. Häng på!',
+    to: '/programs/ungdomstraffar',
+    linkLabel: 'Till Ungdomsträffar',
+    image: '/images/program-ungdomar.webp',
+    tag: '13–25 år',
+    slot: { weekday: 5, hour: 19, minute: 0, durationMinutes: 150 },
+  },
+  {
+    id: 'alpha',
+    title: 'Alpha',
+    when: 'Kurs · 13 veckor',
+    whenLong: 'En kurs på cirka 13 veckor',
+    text: 'Samtal kring livets stora frågor och vad kristen tro kan betyda för dig.',
+    to: '/programs/alpha-kurs',
+    linkLabel: 'Till Alpha',
+    image: '/images/program-alpha.webp',
   },
 ];
 
