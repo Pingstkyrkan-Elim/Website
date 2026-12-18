@@ -27,9 +27,19 @@ export const STORIES: Story[] = [
     text: 'Varje fredag kl 19:00 – kom som du är',
   },
   {
+    image: `${DIR}/spelkvall.webp`,
+    title: 'Spelkväll 🎮',
+    text: 'Spänning in i det sista',
+  },
+  {
     image: `${DIR}/temafest.webp`,
     title: 'Temafest 🤠',
     text: 'Rosa hattar och massor av skratt',
+  },
+  {
+    image: `${DIR}/gospelbuss.webp`,
+    title: 'På väg till gospel 🎈',
+    text: 'Bussresa med stil',
   },
   {
     image: `${DIR}/konsert.webp`,
@@ -42,6 +52,11 @@ export const STORIES: Story[] = [
     text: 'Dragkamp, lek och nya vänner',
   },
   {
+    image: `${DIR}/skatepark.webp`,
+    title: 'Sommarkväll 🌆',
+    text: 'Häng i skateparken',
+  },
+  {
     image: `${DIR}/midsommar.webp`,
     title: 'Midsommar 🌼',
     text: 'Blommor, vänner och sommarkväll',
@@ -51,6 +66,17 @@ export const STORIES: Story[] = [
     image: `${DIR}/midsommarlunch.webp`,
     title: 'Midsommarlunch 🇸🇪',
     text: 'To: you – from: Ungaelim',
+  },
+  {
+    image: `${DIR}/lovsangskvall.webp`,
+    title: 'Lovsångskväll 🙌',
+    text: 'To break every chain',
+  },
+  {
+    image: `${DIR}/pa-tur.webp`,
+    title: 'På tur 🚇',
+    text: 'Äventyr tillsammans',
+    focus: '35% center',
   },
   {
     image: `${DIR}/lovsang.webp`,

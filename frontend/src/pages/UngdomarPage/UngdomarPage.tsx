@@ -257,12 +257,11 @@ const IconCalendar = ({ color }: { color: string }) => (
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
-// Photos are placeholders until we have real pictures of each activity.
 const ACTIVITIES = [
   {
     icon: <IconZap color='#8b5cf6' />,
     title: 'Fredagsträff',
-    image: '/images/ungdomar-1.jpeg',
+    image: '/images/ungdomar-aktiviteter/fredagstraff.webp',
     desc: 'Varje fredag kl 19:00 samlas vi i kyrkan. Musik, gemenskap, samtal om livet — det är här det händer.',
     tag: 'Varje fredag',
     tagColor: '#8b5cf6',
@@ -272,7 +271,7 @@ const ACTIVITIES = [
   {
     icon: <IconSparkles color='#ec4899' />,
     title: 'Fester & Events',
-    image: '/images/preteens-hero.jpg',
+    image: '/images/ungdomar-aktiviteter/fester.webp',
     desc: 'Kalas, spelkvällar, filmkvällar och spontana äventyr. Vi vet hur man har kul — riktigt kul.',
     tag: 'Terminsvis',
     tagColor: '#ec4899',
@@ -282,7 +281,7 @@ const ACTIVITIES = [
   {
     icon: <IconMountain color='#06b6d4' />,
     title: 'Läger',
-    image: '/images/program-alpha.webp',
+    image: '/images/ungdomar-aktiviteter/lager.webp',
     desc: 'Sommar- och vinterläger där vi bryter vardagen, går djupare med varandra och med Gud.',
     tag: 'Sommar & vinter',
     tagColor: '#06b6d4',
@@ -292,7 +291,7 @@ const ACTIVITIES = [
   {
     icon: <IconBook color='#84cc16' />,
     title: 'Bibelstudier',
-    image: '/images/program-bibelstudie.webp',
+    image: '/images/ungdomar-aktiviteter/bibelstudier.webp',
     desc: 'Inga tråkiga lektioner. Äkta frågor, äkta svar, äkta samtal om tro, tvivel och det som verkligen spelar roll.',
     tag: 'Onsdagar 18:00',
     tagColor: '#84cc16',
