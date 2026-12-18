@@ -64,7 +64,7 @@ describe('MemberPhoto', () => {
   test('falls back to the bundled image when the photo fails', () => {
     renderPhoto(member());
     failImage();
-    expect(img()?.getAttribute('src')).toBe('/images/team-tilda-2.jpg');
+    expect(img()?.getAttribute('src')).toBe('/images/team-tilda-3.jpg');
   });
 
   test('renders nothing when every image fails', () => {

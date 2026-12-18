@@ -246,7 +246,7 @@ export const PastorImagePanel = styled.div<{
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center center;
+    object-position: center 25%;
     display: block;
     transition: transform 8s ease;
   }

@@ -41,7 +41,7 @@ const photoUrl = (photo: string | undefined): string => {
 
 export const SECTION_FALLBACK_PHOTO: Record<string, string> = {
   pastorer: '/images/team-pastors.jpg',
-  ungdom: '/images/team-tilda-2.jpg',
+  ungdom: '/images/team-tilda-3.jpg',
   styrelse: '/images/team-board.jpg',
 };
 
@@ -114,7 +114,7 @@ const FALLBACK: TeamMember[] = [
     section_display: 'Ungdomspastor',
     role_title: 'Ungdomspastor',
     bio: 'Tilda Persson leder ungdomsarbetet i Elim med ett brinnande engagemang för unga vuxna och deras väg in i tro och liv. Hon tror på en generation som söker mening, äkthet och gemenskap.',
-    photo: '/images/team-tilda-2.jpg',
+    photo: '/images/team-tilda-3.jpg',
     display_order: 2,
   },
   {
