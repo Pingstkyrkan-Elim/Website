@@ -146,7 +146,7 @@ const PastorBlock: React.FC<{ member: TeamMember }> = ({ member }) => {
 
         <PastorTextPanel ref={text.ref} $visible={text.visible}>
           <PastorTextInner>
-            <SectionLabel $visible={text.visible}>Pastorer</SectionLabel>
+            <SectionLabel $visible={text.visible}>Pastor</SectionLabel>
             <MemberName>{member.name}</MemberName>
             {member.role_title && (
               <MemberRoleTitle>{member.role_title}</MemberRoleTitle>
