@@ -38,11 +38,36 @@ import PortalUngdomar from './pages/PortalUngdomar/PortalUngdomar';
 import PreTeensPage from './pages/PreTeensPage/PreTeensPage';
 import UngdomarPage from './pages/UngdomarPage/UngdomarPage';
 
+const HEADER_OFFSET = 90;
+
+/**
+ * On navigation scroll to the top, or to `#id` when the link has a hash
+ * (e.g. /programs/ungdomstraffar#bibelstudier). The target may render a bit
+ * later than the route, so it is retried for up to ~2 s.
+ */
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const id = decodeURIComponent(hash.slice(1));
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const scrollToTarget = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        const top =
+          el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
+        window.scrollTo({ top, behavior: 'smooth' });
+      } else if (tries++ < 20) {
+        timer = setTimeout(scrollToTarget, 100);
+      }
+    };
+    timer = setTimeout(scrollToTarget, 50);
+    return () => clearTimeout(timer);
+  }, [pathname, hash]);
   return null;
 }
 

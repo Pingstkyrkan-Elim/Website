@@ -275,7 +275,7 @@ const HistoriaPage: React.FC = () => {
     <PageWrapper>
       <Hero>
         <HeroBackground />
-        <HeroDecorYear>1919 – 2026</HeroDecorYear>
+        <HeroDecorYear>1919 – 2027</HeroDecorYear>
 
         <HeroContent>
           <HeroEyebrow>Pingstkyrkan Elim · Trelleborg</HeroEyebrow>

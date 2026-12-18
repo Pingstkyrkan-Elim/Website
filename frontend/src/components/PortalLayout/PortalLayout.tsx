@@ -73,7 +73,13 @@ const NAV_ITEMS: NavEntry[] = [
     path: '/portal/pre-teens',
     label: 'Pre-Teens',
     icon: (
-      <span style={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: '0.02em' }}>
+      <span
+        style={{
+          fontWeight: 700,
+          fontSize: '0.75rem',
+          letterSpacing: '0.02em',
+        }}
+      >
         PT
       </span>
     ),
@@ -83,7 +89,13 @@ const NAV_ITEMS: NavEntry[] = [
     path: '/portal/ungdomar',
     label: 'Ungdomar',
     icon: (
-      <span style={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: '0.02em' }}>
+      <span
+        style={{
+          fontWeight: 700,
+          fontSize: '0.75rem',
+          letterSpacing: '0.02em',
+        }}
+      >
         UG
       </span>
     ),
@@ -159,7 +171,16 @@ const PortalLayout: React.FC<PortalLayoutProps> = ({ children }) => {
         <SidebarFooter>
           <WebsiteLink href='/' target='_blank' rel='noopener noreferrer'>
             <NavIcon>
-              <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
+              <svg
+                width='16'
+                height='16'
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              >
                 <circle cx='12' cy='12' r='10' />
                 <line x1='2' y1='12' x2='22' y2='12' />
                 <path d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z' />
@@ -199,7 +220,15 @@ const PortalLayout: React.FC<PortalLayoutProps> = ({ children }) => {
             aria-label='Öppna meny'
             onClick={() => setSidebarOpen(o => !o)}
           >
-            <svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round'>
+            <svg
+              width='20'
+              height='20'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='2'
+              strokeLinecap='round'
+            >
               <line x1='3' y1='6' x2='21' y2='6' />
               <line x1='3' y1='12' x2='21' y2='12' />
               <line x1='3' y1='18' x2='21' y2='18' />

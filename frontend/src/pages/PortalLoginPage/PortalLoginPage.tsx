@@ -8,6 +8,7 @@ import {
   ErrorMessage,
   FormGroup,
   FormTitle,
+  InfoMessage,
   Input,
   Label,
   LoginButton,
@@ -18,7 +19,7 @@ import {
 } from './PortalLoginPage.styles';
 
 const PortalLoginPage: React.FC = () => {
-  const { login } = useAuth();
+  const { login, sessionExpired } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -50,6 +51,12 @@ const PortalLoginPage: React.FC = () => {
         <Divider />
 
         <FormTitle>Logga in</FormTitle>
+
+        {sessionExpired && !error && (
+          <InfoMessage role='status'>
+            Din session har gått ut. Logga in igen för att fortsätta.
+          </InfoMessage>
+        )}
 
         <form onSubmit={handleSubmit}>
           <FormGroup>

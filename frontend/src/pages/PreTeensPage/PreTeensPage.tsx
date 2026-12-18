@@ -6,7 +6,13 @@ import {
   IconMapPin,
   IconUser,
 } from '../../components/Icons';
-import { getPreTeensContent, getPreTeensNews, PreTeensNews } from '../../services/api';
+import {
+  getPreTeensContent,
+  getPreTeensEvents,
+  getPreTeensNews,
+  PreTeensNews,
+} from '../../services/api';
+import PreTeensEvents from './PreTeensEvents';
 import {
   PTWrapper,
   HeroSection,
@@ -130,8 +136,12 @@ function photoUrl(raw: string | null | undefined): string | null {
 }
 
 const PT_TAG_COLORS: Record<string, string> = {
-  default: '#ec5cf6', nyhet: '#ec5cf6', event: '#00f0ff',
-  läger: '#bff178', info: '#7c3aed', viktigt: '#ff6b6b',
+  default: '#ec5cf6',
+  nyhet: '#ec5cf6',
+  event: '#00f0ff',
+  läger: '#bff178',
+  info: '#7c3aed',
+  viktigt: '#ff6b6b',
 };
 function ptTagColor(tag: string) {
   return PT_TAG_COLORS[tag.toLowerCase()] ?? PT_TAG_COLORS.default;
@@ -142,7 +152,14 @@ const PreTeensPage: React.FC = () => {
   const [newsVisible, setNewsVisible] = useState(false);
 
   const { data: content } = useQuery('preteens-content', getPreTeensContent);
-  const { data: newsList = [] } = useQuery<PreTeensNews[]>('preteens-news', getPreTeensNews);
+  const { data: upcomingEvents = [] } = useQuery(
+    'preteens-events',
+    getPreTeensEvents
+  );
+  const { data: newsList = [] } = useQuery<PreTeensNews[]>(
+    'preteens-news',
+    getPreTeensNews
+  );
 
   const eventDate = content?.event_datetime
     ? new Date(content.event_datetime)
@@ -357,6 +374,12 @@ const PreTeensPage: React.FC = () => {
         </BentoGrid>
       </BentoSection>
 
+      <PreTeensEvents
+        events={upcomingEvents}
+        light={lightMode}
+        resolvePhoto={photoUrl}
+      />
+
       <SectionSep />
 
       {/* ── Pre-Teens News ─────────────────────────────────────── */}
@@ -367,13 +390,22 @@ const PreTeensPage: React.FC = () => {
             {newsList.map((item, idx) => {
               const color = ptTagColor(item.tag);
               return (
-                <PTNewsCard key={item.id} $idx={idx} $visible={newsVisible} $light={lightMode}>
+                <PTNewsCard
+                  key={item.id}
+                  $idx={idx}
+                  $visible={newsVisible}
+                  $light={lightMode}
+                >
                   <PTNewsAccent $color={color} />
-                  {item.image && <PTNewsImage src={item.image} alt={item.title} />}
+                  {item.image && (
+                    <PTNewsImage src={item.image} alt={item.title} />
+                  )}
                   <PTNewsBody>
                     <PTNewsTag $color={color}>{item.tag}</PTNewsTag>
                     <PTNewsTitle $light={lightMode}>{item.title}</PTNewsTitle>
-                    <PTNewsDesc $light={lightMode}>{item.description}</PTNewsDesc>
+                    <PTNewsDesc $light={lightMode}>
+                      {item.description}
+                    </PTNewsDesc>
                   </PTNewsBody>
                 </PTNewsCard>
               );

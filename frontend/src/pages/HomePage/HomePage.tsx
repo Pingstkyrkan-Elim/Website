@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import ProgramsShowcase from './ProgramsShowcase';
 import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 import { IconMapPin } from '../../components/Icons';
@@ -46,7 +47,6 @@ import {
   ModalDesc,
   ModalMeta,
   ModalMetaRow,
-  CardContentWrapper,
 } from './HomePage.styles';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -188,69 +188,7 @@ const HomePage: React.FC = () => {
           </>
 
           <SectionTitle>Våra Program</SectionTitle>
-          <CardsGrid>
-            <Card>
-              <CardContentWrapper>
-                <CardTitle>Kraftkällan</CardTitle>
-                <CardContent>
-                  Tisdagar 19:00 - Vi tror på att Gud hör och besvarar bön. Vi
-                  har många berättelser om betydelsen av gemensam
-                  församlingsbön.
-                </CardContent>
-              </CardContentWrapper>
-            </Card>
-
-            <Card>
-              <CardContentWrapper>
-                <CardTitle>Cafe Oasen</CardTitle>
-                <CardContent>
-                  Onsdagar 14:00 - En möteplats för alla generationer!
-                </CardContent>
-              </CardContentWrapper>
-            </Card>
-
-            <Card>
-              <CardContentWrapper>
-                <CardTitle>Alpha Kurs</CardTitle>
-                <CardContent>
-                  En kurs på ca. 13 veckor där vi möts för att samtala kring de
-                  stora frågorna i livet. Vi vill ge dig chansen att utforska
-                  vad kristen tro kan få betyda för dig.
-                </CardContent>
-              </CardContentWrapper>
-            </Card>
-
-            <Card>
-              <CardContentWrapper>
-                <CardTitle>Pre-Teens</CardTitle>
-                <CardContent>
-                  Torsdagar 17:30-19:00 - Ungdomarna (10-13 år) samlas för lek,
-                  gemenskap, pyssel och olika aktiviteter.
-                </CardContent>
-              </CardContentWrapper>
-            </Card>
-
-            <Card>
-              <CardContentWrapper>
-                <CardTitle>Ungdomsträffar</CardTitle>
-                <CardContent>
-                  Fredagar 19:00 - Ungdomarna (13-25 år) samlas för möte,
-                  gemenskap och olika aktiviteter. Häng på!
-                </CardContent>
-              </CardContentWrapper>
-            </Card>
-
-            <Card>
-              <CardContentWrapper>
-                <CardTitle>Sport i Pilehallen</CardTitle>
-                <CardContent>
-                  Söndagar 14:30-16:30 - Vi sportar i nybyggda Pilehallen.
-                  Oftast spelar vi fotboll men det finns möjlighet till alla
-                  möjliga aktiviteter.
-                </CardContent>
-              </CardContentWrapper>
-            </Card>
-          </CardsGrid>
+          <ProgramsShowcase />
         </Container>
       </ContentSection>
 

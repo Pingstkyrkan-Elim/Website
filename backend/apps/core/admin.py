@@ -11,12 +11,12 @@ from .models import (
     MissionCountry,
     NewsPost,
     PreTeensContent,
+    PreTeensNews,
     Program,
     SecondHandStore,
     Service,
     TeamMember,
     UngdomarNews,
-    PreTeensNews,
 )
 
 

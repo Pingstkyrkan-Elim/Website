@@ -49,6 +49,7 @@ urlpatterns = [
     path("news/<int:pk>/", views.NewsPostDetailView.as_view(), name="news-detail"),
     # Events
     path("events/", views.EventListView.as_view(), name="event-list"),
+    path("events/calendar.ics", views.events_ical, name="events-ical"),
     path("events/<int:pk>/", views.EventDetailView.as_view(), name="event-detail"),
     # Contact
     path("contact/", views.ContactCreateView.as_view(), name="contact-create"),
@@ -64,6 +65,11 @@ urlpatterns = [
     path("second-hand/", views.secondhand_store, name="secondhand-store"),
     # Pre-Teens (public — next upcoming event)
     path("pre-teens/", views.preteens_content, name="preteens-content"),
+    path(
+        "pre-teens/events/",
+        views.PreTeensEventsListView.as_view(),
+        name="preteens-events",
+    ),
     # Portal — Pre-Teens CRUD (pre-teens group)
     path(
         "portal/pre-teens/",
@@ -87,12 +93,28 @@ urlpatterns = [
         name="portal-event-detail",
     ),
     # Pre-Teens news (public)
-    path("preteens-news/", views.PreTeensNewsListView.as_view(), name="preteens-news-list"),
+    path(
+        "preteens-news/",
+        views.PreTeensNewsListView.as_view(),
+        name="preteens-news-list",
+    ),
     # Portal — Pre-Teens news CRUD
-    path("portal/preteens-news/", views.PortalPreTeensNewsListCreateView.as_view(), name="portal-preteens-news-list"),
-    path("portal/preteens-news/<int:pk>/", views.PortalPreTeensNewsDetailView.as_view(), name="portal-preteens-news-detail"),
+    path(
+        "portal/preteens-news/",
+        views.PortalPreTeensNewsListCreateView.as_view(),
+        name="portal-preteens-news-list",
+    ),
+    path(
+        "portal/preteens-news/<int:pk>/",
+        views.PortalPreTeensNewsDetailView.as_view(),
+        name="portal-preteens-news-detail",
+    ),
     # Ungdomar news (public)
-    path("ungdomar-news/", views.UngdomarNewsListView.as_view(), name="ungdomar-news-list"),
+    path(
+        "ungdomar-news/",
+        views.UngdomarNewsListView.as_view(),
+        name="ungdomar-news-list",
+    ),
     # Portal — Ungdomar news CRUD (ungdomar group)
     path(
         "portal/ungdomar-news/",

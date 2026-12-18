@@ -108,10 +108,37 @@ const STATIC_STORE: SecondHandStore = {
     { day: 'Fredag', hours: '9:00–18:00' },
     { day: 'Lördag', hours: '10:00–15:00' },
   ],
-  images: [],
+  images: [
+    'butiken.webp',
+    'cafe-lounge.webp',
+    'cafe.webp',
+    'klader.webp',
+    'klader-2.webp',
+    'bocker.webp',
+    'bocker-2.webp',
+    'textil.webp',
+    'mobler.webp',
+    'mobler-2.webp',
+    'kassa.webp',
+  ],
   pmu_url: 'https://pmu.se',
   donation_info:
     'Vi tar emot välskötta kläder, böcker, husgeråd och prydnadsföremål. Lämna ditt bidrag direkt i butiken under öppettiderna.',
+};
+
+// Descriptions for the built-in gallery photos (used as alt text).
+const IMAGE_ALT: Record<string, string> = {
+  'butiken.webp': 'Butiken PMU Second Hand Pingstkyrkan Elim sedd uppifrån',
+  'cafe-lounge.webp': 'Caféets mysiga hörna med gröna sammetsfåtöljer',
+  'cafe.webp': 'Caféet med cafémeny och pocketböcker',
+  'klader.webp': 'Klädavdelningen',
+  'klader-2.webp': 'Klädställ med jeans, tröjor och jackor',
+  'bocker.webp': 'Bokavdelningen',
+  'bocker-2.webp': 'Bokhyllor och tavlor på väggen',
+  'textil.webp': 'Textilavdelningen',
+  'mobler.webp': 'Möbelavdelningen med matbord och stolar',
+  'mobler-2.webp': 'Möbler och inredning',
+  'kassa.webp': 'Kassan – Ditt fynd förändrar liv och miljö',
 };
 
 // ── Scroll-reveal hook ────────────────────────────────────────────────────────
@@ -150,7 +177,11 @@ const SecondHandPage: React.FC = () => {
   const store: SecondHandStore = {
     ...STATIC_STORE,
     ...raw,
-    images: Array.isArray(raw?.images) ? raw.images : [],
+    // Fall back to the built-in photos when the admin hasn't added any.
+    images:
+      Array.isArray(raw?.images) && raw.images.length > 0
+        ? raw.images
+        : STATIC_STORE.images,
     opening_hours: Array.isArray(raw?.opening_hours)
       ? raw.opening_hours
       : STATIC_STORE.opening_hours,
@@ -274,8 +305,8 @@ const SecondHandPage: React.FC = () => {
               <FacebookCardHandle>Följ oss</FacebookCardHandle>
               <FacebookCardTitle>Se våra senaste fynd</FacebookCardTitle>
               <FacebookCardBody>
-                Nya artiklar kommer in varje vecka. Besök vår Facebook-sida
-                för uppdateringar, nyheter och de senaste fynden direkt från
+                Nya artiklar kommer in varje vecka. Besök vår Facebook-sida för
+                uppdateringar, nyheter och de senaste fynden direkt från
                 butiken.
               </FacebookCardBody>
               <FacebookCardDivider />
@@ -315,8 +346,9 @@ const SecondHandPage: React.FC = () => {
                 >
                   <GalleryCardImg
                     src={`/images/secondhand/${img}`}
-                    alt={`${store.name} bild ${i + 1}`}
-                    onLoad={e => (e.currentTarget.className = 'loaded')}
+                    alt={IMAGE_ALT[img] ?? `${store.name} bild ${i + 1}`}
+                    loading='lazy'
+                    onLoad={e => e.currentTarget.classList.add('loaded')}
                     onError={e => {
                       (e.currentTarget as HTMLImageElement).style.display =
                         'none';
@@ -372,7 +404,10 @@ const SecondHandPage: React.FC = () => {
           </LightboxNav>
           <LightboxImg
             src={`/images/secondhand/${store.images[lightboxIndex]}`}
-            alt={`${store.name} bild ${lightboxIndex + 1}`}
+            alt={
+              IMAGE_ALT[store.images[lightboxIndex]] ??
+              `${store.name} bild ${lightboxIndex + 1}`
+            }
             onClick={e => e.stopPropagation()}
           />
           <LightboxNav

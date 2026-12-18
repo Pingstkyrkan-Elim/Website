@@ -698,3 +698,36 @@ export const IconSettings = icon(
     />
   </>
 );
+
+const outline = {
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.5,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+};
+
+export const IconUtensils = icon(
+  <>
+    <path d='M4 2v7a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V2' {...outline} />
+    <path d='M7.5 2v20' {...outline} />
+    <path d='M20 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7' {...outline} />
+  </>
+);
+
+export const IconFilm = icon(
+  <>
+    <rect x='2' y='4' width='20' height='16' rx='3' {...outline} />
+    <path d='M10 9.2v5.6l4.6-2.8z' {...outline} />
+  </>
+);
+
+export const IconMessages = icon(
+  <>
+    <path
+      d='M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z'
+      {...outline}
+    />
+    <path d='M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1' {...outline} />
+  </>
+);

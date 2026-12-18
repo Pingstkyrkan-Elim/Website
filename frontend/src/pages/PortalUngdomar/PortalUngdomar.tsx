@@ -10,7 +10,7 @@ import {
 import {
   PageHeader,
   PageTitle,
-  FormCard,
+  StackedFormCard as FormCard,
   FormHeader,
   FormBody,
   Field,
@@ -31,7 +31,13 @@ import {
   EmptyState,
 } from '../PortalAnnonser/PortalAnnonser.styles';
 
-const EMPTY_FORM = { tag: '', title: '', description: '', image: null as File | null, is_active: true };
+const EMPTY_FORM = {
+  tag: '',
+  title: '',
+  description: '',
+  image: null as File | null,
+  is_active: true,
+};
 
 const PortalUngdomar: React.FC = () => {
   const qc = useQueryClient();
@@ -56,14 +62,21 @@ const PortalUngdomar: React.FC = () => {
   };
 
   const createMutation = useMutation(portalCreateUngdomarNews, {
-    onSuccess: () => { qc.invalidateQueries('portal-ungdomar-news'); resetForm(); },
+    onSuccess: () => {
+      qc.invalidateQueries('portal-ungdomar-news');
+      resetForm();
+    },
     onError: () => setError('Det gick inte att spara. Försök igen.'),
   });
 
   const updateMutation = useMutation(
-    ({ id, data }: { id: number; data: FormData }) => portalUpdateUngdomarNews(id, data),
+    ({ id, data }: { id: number; data: FormData }) =>
+      portalUpdateUngdomarNews(id, data),
     {
-      onSuccess: () => { qc.invalidateQueries('portal-ungdomar-news'); resetForm(); },
+      onSuccess: () => {
+        qc.invalidateQueries('portal-ungdomar-news');
+        resetForm();
+      },
       onError: () => setError('Det gick inte att uppdatera. Försök igen.'),
     }
   );
@@ -81,7 +94,13 @@ const PortalUngdomar: React.FC = () => {
 
   const openEdit = (item: UngdomarNews) => {
     setEditId(item.id);
-    setForm({ tag: item.tag, title: item.title, description: item.description, image: null, is_active: item.is_active });
+    setForm({
+      tag: item.tag,
+      title: item.title,
+      description: item.description,
+      image: null,
+      is_active: item.is_active,
+    });
     setError('');
   };
 
@@ -120,14 +139,20 @@ const PortalUngdomar: React.FC = () => {
               <AnnouncementTitle>{item.title}</AnnouncementTitle>
               <AnnouncementMeta>
                 <MetaChip>{item.tag}</MetaChip>
-                <span>{item.description.slice(0, 80)}{item.description.length > 80 ? '…' : ''}</span>
+                <span>
+                  {item.description.slice(0, 80)}
+                  {item.description.length > 80 ? '…' : ''}
+                </span>
               </AnnouncementMeta>
             </AnnouncementInfo>
             <RowActions>
               <ActionBtn onClick={() => openEdit(item)}>Redigera</ActionBtn>
               <ActionBtn
-                $variant="danger"
-                onClick={() => { if (window.confirm('Ta bort denna nyhet?')) deleteMutation.mutate(item.id); }}
+                $variant='danger'
+                onClick={() => {
+                  if (window.confirm('Ta bort denna nyhet?'))
+                    deleteMutation.mutate(item.id);
+                }}
               >
                 Ta bort
               </ActionBtn>
@@ -138,66 +163,88 @@ const PortalUngdomar: React.FC = () => {
 
       {/* ── Form ──────────────────────────────────────────────────────────── */}
       <FormCard>
-        <FormHeader>{editId !== null ? 'Redigera nyhet' : 'Lägg till nyhet'}</FormHeader>
-        <FormBody as="form" onSubmit={handleSubmit}>
+        <FormHeader>
+          {editId !== null ? 'Redigera nyhet' : 'Lägg till nyhet'}
+        </FormHeader>
+        <FormBody as='form' onSubmit={handleSubmit}>
           <Field>
-            <Label htmlFor="un-tag">Etikett</Label>
+            <Label htmlFor='un-tag'>Etikett</Label>
             <Input
-              id="un-tag"
-              placeholder="t.ex. Nyhet, Event, Läger"
+              id='un-tag'
+              placeholder='t.ex. Nyhet, Event, Läger'
               value={form.tag}
               onChange={e => setForm(f => ({ ...f, tag: e.target.value }))}
             />
           </Field>
           <Field>
-            <Label htmlFor="un-title">Rubrik</Label>
+            <Label htmlFor='un-title'>Rubrik</Label>
             <Input
-              id="un-title"
-              placeholder="Rubrik på nyheten"
+              id='un-title'
+              placeholder='Rubrik på nyheten'
               value={form.title}
               onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
             />
           </Field>
           <Field>
-            <Label htmlFor="un-desc">Beskrivning</Label>
+            <Label htmlFor='un-desc'>Beskrivning</Label>
             <Input
-              as="textarea"
-              id="un-desc"
+              as='textarea'
+              id='un-desc'
               rows={3}
-              placeholder="Kort beskrivning..."
+              placeholder='Kort beskrivning...'
               value={form.description}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setForm(f => ({ ...f, description: e.target.value }))}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                setForm(f => ({ ...f, description: e.target.value }))
+              }
               style={{ resize: 'vertical', minHeight: '80px' }}
             />
           </Field>
           <Field>
-            <Label htmlFor="un-image">Bild (valfritt)</Label>
+            <Label htmlFor='un-image'>Bild (valfritt)</Label>
             <Input
               ref={fileRef}
-              id="un-image"
-              type="file"
-              accept="image/*"
-              onChange={e => setForm(f => ({ ...f, image: e.target.files?.[0] ?? null }))}
+              id='un-image'
+              type='file'
+              accept='image/*'
+              onChange={e =>
+                setForm(f => ({ ...f, image: e.target.files?.[0] ?? null }))
+              }
             />
           </Field>
-          <Field style={{ flexDirection: 'row', alignItems: 'center', gap: '0.6rem' }}>
+          <Field
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: '0.6rem',
+            }}
+          >
             <input
-              type="checkbox"
-              id="un-active"
+              type='checkbox'
+              id='un-active'
               checked={form.is_active}
-              onChange={e => setForm(f => ({ ...f, is_active: e.target.checked }))}
+              onChange={e =>
+                setForm(f => ({ ...f, is_active: e.target.checked }))
+              }
             />
-            <Label htmlFor="un-active" style={{ margin: 0 }}>Aktiv (visas på webbplatsen)</Label>
+            <Label htmlFor='un-active' style={{ margin: 0 }}>
+              Aktiv (visas på webbplatsen)
+            </Label>
           </Field>
 
           {error && <ErrorMsg>{error}</ErrorMsg>}
 
           <FormActions>
-            <SubmitBtn type="submit" disabled={isSaving}>
-              {isSaving ? 'Sparar...' : editId !== null ? 'Uppdatera' : 'Skapa nyhet'}
+            <SubmitBtn type='submit' disabled={isSaving}>
+              {isSaving
+                ? 'Sparar...'
+                : editId !== null
+                  ? 'Uppdatera'
+                  : 'Skapa nyhet'}
             </SubmitBtn>
             {editId !== null && (
-              <ActionBtn type="button" onClick={resetForm}>Avbryt</ActionBtn>
+              <ActionBtn type='button' onClick={resetForm}>
+                Avbryt
+              </ActionBtn>
             )}
           </FormActions>
         </FormBody>

@@ -17,12 +17,12 @@ from .models import (
     MissionCountry,
     NewsPost,
     PreTeensContent,
+    PreTeensNews,
     Program,
     SecondHandStore,
     Service,
     TeamMember,
     UngdomarNews,
-    PreTeensNews,
 )
 from .serializers import (
     AlphaPhotoSerializer,
@@ -36,12 +36,12 @@ from .serializers import (
     NewsPostSerializer,
     PortalEventSerializer,
     PreTeensContentSerializer,
+    PreTeensNewsSerializer,
     ProgramSerializer,
     SecondHandStoreSerializer,
     ServiceSerializer,
     TeamMemberSerializer,
     UngdomarNewsSerializer,
-    PreTeensNewsSerializer,
 )
 
 
@@ -157,6 +157,28 @@ class EventListView(generics.ListAPIView):
                 Q(start_date__gte=timezone.now()) | Q(is_recurring=True)
             )
         return queryset
+
+
+def events_ical(request):
+    """Public iCalendar feed of all active events (subscribe from phones).
+
+    A plain Django view on purpose: DRF content negotiation would answer
+    406 to calendar apps that send ``Accept: text/calendar``.
+    """
+    from django.http import HttpResponse, HttpResponseNotAllowed
+
+    from .ical import build_calendar
+
+    if request.method not in ("GET", "HEAD"):
+        return HttpResponseNotAllowed(["GET", "HEAD"])
+
+    response = HttpResponse(
+        build_calendar(),
+        content_type="text/calendar; charset=utf-8",
+    )
+    response["Content-Disposition"] = 'inline; filename="pingstkyrkan-elim.ics"'
+    response["Cache-Control"] = "public, max-age=900"
+    return response
 
 
 class EventDetailView(generics.RetrieveAPIView):
@@ -385,6 +407,28 @@ def preteens_content(request):
     return Response(serializer.data)
 
 
+class PreTeensEventsListView(generics.ListAPIView):
+    """All upcoming Pre-Teens events, soonest first (public).
+
+    Events stay listed for the rest of the day they take place, so an event
+    that has just started does not vanish from the page.
+    """
+
+    serializer_class = PreTeensContentSerializer
+    permission_classes = [permissions.AllowAny]
+    pagination_class = None
+
+    def get_queryset(self):
+        from django.utils import timezone as tz
+
+        start_of_today = tz.localtime().replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+        return PreTeensContent.objects.filter(
+            event_datetime__gte=start_of_today
+        ).order_by("event_datetime")
+
+
 class PortalPreTeensListCreateView(generics.ListCreateAPIView):
     """List all Pre-Teens events or create a new one (pre-teens group only)"""
 
@@ -438,6 +482,7 @@ class PortalUngdomarNewsDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 class PreTeensNewsListView(generics.ListAPIView):
     """List all active Pre-Teens news (public)"""
+
     queryset = PreTeensNews.objects.filter(is_active=True)
     serializer_class = PreTeensNewsSerializer
     permission_classes = [permissions.AllowAny]
@@ -445,6 +490,7 @@ class PreTeensNewsListView(generics.ListAPIView):
 
 class PortalPreTeensNewsListCreateView(generics.ListCreateAPIView):
     """List all Pre-Teens news or create a new one (pre-teens group only)"""
+
     queryset = PreTeensNews.objects.order_by("-created_at")
     serializer_class = PreTeensNewsSerializer
     permission_classes = [IsPreTeensUser]
@@ -452,6 +498,7 @@ class PortalPreTeensNewsListCreateView(generics.ListCreateAPIView):
 
 class PortalPreTeensNewsDetailView(generics.RetrieveUpdateDestroyAPIView):
     """Retrieve, update or delete a Pre-Teens news item (pre-teens group only)"""
+
     queryset = PreTeensNews.objects.all()
     serializer_class = PreTeensNewsSerializer
     permission_classes = [IsPreTeensUser]

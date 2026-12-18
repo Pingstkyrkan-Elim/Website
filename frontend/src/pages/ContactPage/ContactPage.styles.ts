@@ -24,11 +24,34 @@ export const PageWrapper = styled.div`
 
 // ── Hero ──────────────────────────────────────────────────────────────────────
 
+// The church photo is 1764×760 (ratio ~2.32). It sits at the bottom of the
+// hero, fitted to the width so the whole building shows below the header; the
+// dark top fades into the photo behind the title.
+const HERO_PHOTO = "url('/images/kontakt-kyrkan.webp')";
+
 export const Hero = styled.section`
-  min-height: 60vh;
+  min-height: calc(43.1vw + 72px);
   background:
-    linear-gradient(rgba(10, 8, 6, 0.7), rgba(10, 8, 6, 0.7)),
-    url('/images/kontakt-hero.avif') center 40% / cover no-repeat fixed;
+    linear-gradient(rgba(10, 8, 6, 0.55), rgba(10, 8, 6, 0.55)),
+    linear-gradient(
+      to bottom,
+      #0a0806 calc(100% - 43.1vw),
+      rgba(10, 8, 6, 0) calc(100% - 43.1vw + 90px)
+    ),
+    ${HERO_PHOTO} center 100% / 100% auto no-repeat #0a0806;
+
+  @media (max-width: 768px) {
+    min-height: 0;
+    padding-bottom: calc(69vw - 2rem);
+    background:
+      linear-gradient(rgba(10, 8, 6, 0.55), rgba(10, 8, 6, 0.55)),
+      linear-gradient(
+        to bottom,
+        #0a0806 calc(100% - 69vw),
+        rgba(10, 8, 6, 0) calc(100% - 69vw + 70px)
+      ),
+      ${HERO_PHOTO} 80% 100% / 160% auto no-repeat #0a0806;
+  }
   display: flex;
   flex-direction: column;
   align-items: center;

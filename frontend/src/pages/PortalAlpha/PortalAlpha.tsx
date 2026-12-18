@@ -13,7 +13,7 @@ import {
   ListCard,
   ListHeader,
   EmptyState,
-  FormCard,
+  StackedFormCard as FormCard,
   FormHeader,
   FormBody,
   Field,
@@ -45,6 +45,7 @@ import {
   EmptyPreview,
   ClearBtn,
 } from './PortalAlpha.styles';
+import AlphaVideoForm from './AlphaVideoForm';
 
 // ── Form state ────────────────────────────────────────────────────────────────
 
@@ -259,6 +260,9 @@ const PortalAlpha: React.FC = () => {
           <UploadHint>Du kan välja flera filer samtidigt</UploadHint>
         </UploadRow>
       </ListCard>
+
+      {/* ── Video ──────────────────────────────────────────────── */}
+      <AlphaVideoForm program={data} />
 
       {/* ── Nästa Alpha form + preview ─────────────────────────── */}
       <NextAlphaRow>

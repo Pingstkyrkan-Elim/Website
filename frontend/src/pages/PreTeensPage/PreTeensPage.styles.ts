@@ -22,7 +22,7 @@ const fadeIn = keyframes`
 const tickIn = keyframes`
   0%   { transform: translateY(-8px) scale(0.9); opacity: 0; }
   100% { transform: translateY(0)    scale(1);   opacity: 1; }
-`; 
+`;
 
 const rotateSlow = keyframes`
   from { transform: rotate(0deg); }
@@ -1013,7 +1013,11 @@ export const PTNewsGrid = styled.div`
   gap: 1rem;
 `;
 
-interface PTNewsCardProps { $idx: number; $visible: boolean; $light?: boolean; }
+interface PTNewsCardProps {
+  $idx: number;
+  $visible: boolean;
+  $light?: boolean;
+}
 
 export const PTNewsCard = styled.div<PTNewsCardProps>`
   display: flex;
@@ -1025,16 +1029,20 @@ export const PTNewsCard = styled.div<PTNewsCardProps>`
     $light
       ? 'linear-gradient(135deg, #f0c6ff 0%, #c4d8ff 50%, #b0f0ff 100%)'
       : 'linear-gradient(135deg, #2e0854 0%, #0a1650 55%, #003850 100%)'};
-  border: 1px solid ${({ $light }) =>
-    $light ? 'rgba(180,80,255,0.25)' : 'rgba(180,80,255,0.2)'};
+  border: 1px solid
+    ${({ $light }) =>
+      $light ? 'rgba(180,80,255,0.25)' : 'rgba(180,80,255,0.2)'};
   box-shadow: ${({ $light }) =>
     $light
       ? '0 8px 32px rgba(124,58,237,0.15), 0 0 40px rgba(208,9,188,0.08)'
       : '0 8px 40px rgba(0,0,0,0.5), 0 0 40px rgba(124,58,237,0.15)'};
   opacity: 0;
-  animation: ${({ $visible }) => $visible ? ptNewsReveal : 'none'} 0.6s cubic-bezier(0.22,1,0.36,1)
-    ${({ $idx }) => $idx * 0.1}s both;
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  animation: ${({ $visible }) => ($visible ? ptNewsReveal : 'none')} 0.6s
+    cubic-bezier(0.22, 1, 0.36, 1) ${({ $idx }) => $idx * 0.1}s both;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
 
   &:hover {
     border-color: ${({ $light }) =>
@@ -1051,7 +1059,9 @@ export const PTNewsAccent = styled.div<{ $color: string }>`
   width: 5px;
   flex-shrink: 0;
   background: ${({ $color }) => $color};
-  box-shadow: 0 0 16px ${({ $color }) => $color}90, 0 0 32px ${({ $color }) => $color}40;
+  box-shadow:
+    0 0 16px ${({ $color }) => $color}90,
+    0 0 32px ${({ $color }) => $color}40;
 `;
 
 export const PTNewsImage = styled.img`
@@ -1059,14 +1069,14 @@ export const PTNewsImage = styled.img`
   flex-shrink: 0;
   object-fit: cover;
   display: block;
-  border-right: 1px solid rgba(0,0,0,0.06);
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
   order: -1;
 
   @media (max-width: 600px) {
     width: 100%;
     height: 160px;
     border-right: none;
-    border-bottom: 1px solid rgba(0,0,0,0.06);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   }
 `;
 
@@ -1110,7 +1120,8 @@ export const PTNewsDesc = styled.p<{ $light?: boolean }>`
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 1.1rem;
   font-weight: 450;
-  color: ${({ $light }) => ($light ? 'rgba(40,0,80,0.75)' : 'rgba(200,230,255,0.8)')};
+  color: ${({ $light }) =>
+    $light ? 'rgba(40,0,80,0.75)' : 'rgba(200,230,255,0.8)'};
   margin: 0;
   line-height: 1.7;
 `;

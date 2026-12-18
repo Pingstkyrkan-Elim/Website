@@ -17,7 +17,7 @@ import {
   Field,
   FormActions,
   FormBody,
-  FormCard,
+  StackedFormCard as FormCard,
   FormHeader,
   Input,
   Label,
@@ -58,6 +58,11 @@ import {
   UploadHint,
   UploadRow,
 } from './PortalPreTeens.styles';
+import {
+  prepareImageForUpload,
+  UNSUPPORTED_IMAGE_MESSAGE,
+  uploadErrorMessage,
+} from '../../utils/image';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -116,6 +121,7 @@ const PortalPreTeens: React.FC = () => {
   const invalidate = () => {
     qc.invalidateQueries('portal-preteens-events');
     qc.invalidateQueries('preteens-content');
+    qc.invalidateQueries('preteens-events');
   };
 
   const createMutation = useMutation(portalCreatePreTeensEvent, {
@@ -125,10 +131,7 @@ const PortalPreTeens: React.FC = () => {
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     },
-    onError: (e: any) =>
-      setSaveError(
-        e?.response?.data ? JSON.stringify(e.response.data) : 'Något gick fel.'
-      ),
+    onError: (e: any) => setSaveError(uploadErrorMessage(e)),
   });
 
   const updateMutation = useMutation(
@@ -141,12 +144,7 @@ const PortalPreTeens: React.FC = () => {
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3000);
       },
-      onError: (e: any) =>
-        setSaveError(
-          e?.response?.data
-            ? JSON.stringify(e.response.data)
-            : 'Något gick fel.'
-        ),
+      onError: (e: any) => setSaveError(uploadErrorMessage(e)),
     }
   );
 
@@ -188,11 +186,23 @@ const PortalPreTeens: React.FC = () => {
     setShowForm(true);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const [preparing, setPreparing] = useState(false);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ''; // allow picking the same file again
     if (!file) return;
-    setPendingFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setSaveError('');
+    setPreparing(true);
+    try {
+      const ready = await prepareImageForUpload(file);
+      setPendingFile(ready);
+      setPreviewUrl(URL.createObjectURL(ready));
+    } catch {
+      setSaveError(UNSUPPORTED_IMAGE_MESSAGE);
+    } finally {
+      setPreparing(false);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -210,7 +220,8 @@ const PortalPreTeens: React.FC = () => {
     }
   };
 
-  const isSaving = createMutation.isLoading || updateMutation.isLoading;
+  const isSaving =
+    preparing || createMutation.isLoading || updateMutation.isLoading;
   const photoPreview = previewUrl ?? currentPhoto;
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -324,7 +335,11 @@ const PortalPreTeens: React.FC = () => {
                 onChange={handleFileChange}
               />
               <UploadBtn type='button' onClick={() => fileRef.current?.click()}>
-                {pendingFile ? pendingFile.name : 'Välj foto'}
+                {preparing
+                  ? 'Förbereder…'
+                  : pendingFile
+                    ? pendingFile.name
+                    : 'Välj foto'}
               </UploadBtn>
               {pendingFile && <UploadHint>Ej sparat ännu</UploadHint>}
             </UploadRow>
@@ -351,7 +366,13 @@ const PortalPreTeens: React.FC = () => {
 
 // ── News sub-component ────────────────────────────────────────────────────────
 
-const EMPTY_NEWS = { tag: '', title: '', description: '', image: null as File | null, is_active: true };
+const EMPTY_NEWS = {
+  tag: '',
+  title: '',
+  description: '',
+  image: null as File | null,
+  is_active: true,
+};
 
 const PTNewsManager: React.FC = () => {
   const qc = useQueryClient();
@@ -361,7 +382,8 @@ const PTNewsManager: React.FC = () => {
   const [error, setError] = useState('');
 
   const { data: items = [], isLoading } = useQuery<PreTeensNews[]>(
-    'portal-preteens-news', portalGetPreTeensNews
+    'portal-preteens-news',
+    portalGetPreTeensNews
   );
 
   const buildFd = () => {
@@ -375,15 +397,22 @@ const PTNewsManager: React.FC = () => {
   };
 
   const createM = useMutation(portalCreatePreTeensNews, {
-    onSuccess: () => { qc.invalidateQueries('portal-preteens-news'); reset(); },
-    onError: () => setError('Det gick inte att spara.'),
+    onSuccess: () => {
+      qc.invalidateQueries('portal-preteens-news');
+      reset();
+    },
+    onError: (e: any) => setError(uploadErrorMessage(e)),
   });
 
   const updateM = useMutation(
-    ({ id, data }: { id: number; data: FormData }) => portalUpdatePreTeensNews(id, data),
+    ({ id, data }: { id: number; data: FormData }) =>
+      portalUpdatePreTeensNews(id, data),
     {
-      onSuccess: () => { qc.invalidateQueries('portal-preteens-news'); reset(); },
-      onError: () => setError('Det gick inte att uppdatera.'),
+      onSuccess: () => {
+        qc.invalidateQueries('portal-preteens-news');
+        reset();
+      },
+      onError: (e: any) => setError(uploadErrorMessage(e)),
     }
   );
 
@@ -391,17 +420,31 @@ const PTNewsManager: React.FC = () => {
     onSuccess: () => qc.invalidateQueries('portal-preteens-news'),
   });
 
-  const reset = () => { setForm(EMPTY_NEWS); setEditId(null); setError(''); if (fileRef.current) fileRef.current.value = ''; };
+  const reset = () => {
+    setForm(EMPTY_NEWS);
+    setEditId(null);
+    setError('');
+    if (fileRef.current) fileRef.current.value = '';
+  };
 
   const openEdit = (item: PreTeensNews) => {
     setEditId(item.id);
-    setForm({ tag: item.tag, title: item.title, description: item.description, image: null, is_active: item.is_active });
+    setForm({
+      tag: item.tag,
+      title: item.title,
+      description: item.description,
+      image: null,
+      is_active: item.is_active,
+    });
     setError('');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.tag.trim() || !form.title.trim() || !form.description.trim()) { setError('Etikett, rubrik och beskrivning krävs.'); return; }
+    if (!form.tag.trim() || !form.title.trim() || !form.description.trim()) {
+      setError('Etikett, rubrik och beskrivning krävs.');
+      return;
+    }
     const fd = buildFd();
     if (editId !== null) updateM.mutate({ id: editId, data: fd });
     else createM.mutate(fd);
@@ -418,53 +461,124 @@ const PTNewsManager: React.FC = () => {
       <ListCard style={{ marginBottom: '1.6rem' }}>
         <ListHeader>Publicerade nyheter</ListHeader>
         {isLoading && <EmptyState>Laddar...</EmptyState>}
-        {!isLoading && items.length === 0 && <EmptyState>Inga nyheter ännu.</EmptyState>}
+        {!isLoading && items.length === 0 && (
+          <EmptyState>Inga nyheter ännu.</EmptyState>
+        )}
         {items.map(item => (
           <AnnouncementRow key={item.id} $inactive={!item.is_active}>
             <AnnouncementInfo>
               <AnnouncementTitle>{item.title}</AnnouncementTitle>
               <AnnouncementMeta>
                 <MetaChip>{item.tag}</MetaChip>
-                <span>{item.description.slice(0, 80)}{item.description.length > 80 ? '…' : ''}</span>
+                <span>
+                  {item.description.slice(0, 80)}
+                  {item.description.length > 80 ? '…' : ''}
+                </span>
               </AnnouncementMeta>
             </AnnouncementInfo>
             <RowActions>
               <ActionBtn onClick={() => openEdit(item)}>Redigera</ActionBtn>
-              <ActionBtn $variant='danger' onClick={() => { if (window.confirm('Ta bort?')) deleteM.mutate(item.id); }}>Ta bort</ActionBtn>
+              <ActionBtn
+                $variant='danger'
+                onClick={() => {
+                  if (window.confirm('Ta bort?')) deleteM.mutate(item.id);
+                }}
+              >
+                Ta bort
+              </ActionBtn>
             </RowActions>
           </AnnouncementRow>
         ))}
       </ListCard>
 
       <FormCard>
-        <FormHeader>{editId !== null ? 'Redigera nyhet' : 'Lägg till nyhet'}</FormHeader>
+        <FormHeader>
+          {editId !== null ? 'Redigera nyhet' : 'Lägg till nyhet'}
+        </FormHeader>
         <FormBody as='form' onSubmit={handleSubmit}>
           <Field>
             <Label>Etikett</Label>
-            <Input placeholder='t.ex. Nyhet, Event, Läger' value={form.tag} onChange={e => setForm(f => ({ ...f, tag: e.target.value }))} />
+            <Input
+              placeholder='t.ex. Nyhet, Event, Läger'
+              value={form.tag}
+              onChange={e => setForm(f => ({ ...f, tag: e.target.value }))}
+            />
           </Field>
           <Field>
             <Label>Rubrik</Label>
-            <Input placeholder='Rubrik' value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
+            <Input
+              placeholder='Rubrik'
+              value={form.title}
+              onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+            />
           </Field>
           <Field>
             <Label>Beskrivning</Label>
-            <Input as='textarea' rows={3} placeholder='Beskrivning...' value={form.description}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setForm(f => ({ ...f, description: e.target.value }))}
-              style={{ resize: 'vertical', minHeight: '80px' }} />
+            <Input
+              as='textarea'
+              rows={3}
+              placeholder='Beskrivning...'
+              value={form.description}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                setForm(f => ({ ...f, description: e.target.value }))
+              }
+              style={{ resize: 'vertical', minHeight: '80px' }}
+            />
           </Field>
           <Field>
             <Label>Bild (valfritt)</Label>
-            <Input ref={fileRef} type='file' accept='image/*' onChange={e => setForm(f => ({ ...f, image: e.target.files?.[0] ?? null }))} />
+            <Input
+              ref={fileRef}
+              type='file'
+              accept='image/*'
+              onChange={async e => {
+                const file = e.target.files?.[0] ?? null;
+                setError('');
+                if (!file) return setForm(f => ({ ...f, image: null }));
+                try {
+                  const ready = await prepareImageForUpload(file);
+                  setForm(f => ({ ...f, image: ready }));
+                } catch {
+                  e.target.value = '';
+                  setForm(f => ({ ...f, image: null }));
+                  setError(UNSUPPORTED_IMAGE_MESSAGE);
+                }
+              }}
+            />
           </Field>
-          <Field style={{ flexDirection: 'row', alignItems: 'center', gap: '0.6rem' }}>
-            <input type='checkbox' id='pt-news-active' checked={form.is_active} onChange={e => setForm(f => ({ ...f, is_active: e.target.checked }))} />
-            <Label htmlFor='pt-news-active' style={{ margin: 0 }}>Aktiv (visas på webbplatsen)</Label>
+          <Field
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: '0.6rem',
+            }}
+          >
+            <input
+              type='checkbox'
+              id='pt-news-active'
+              checked={form.is_active}
+              onChange={e =>
+                setForm(f => ({ ...f, is_active: e.target.checked }))
+              }
+            />
+            <Label htmlFor='pt-news-active' style={{ margin: 0 }}>
+              Aktiv (visas på webbplatsen)
+            </Label>
           </Field>
           {error && <ErrorMsg>{error}</ErrorMsg>}
           <FormActions>
-            <SubmitBtn type='submit' disabled={isSaving}>{isSaving ? 'Sparar...' : editId !== null ? 'Uppdatera' : 'Skapa nyhet'}</SubmitBtn>
-            {editId !== null && <ActionBtn type='button' onClick={reset}>Avbryt</ActionBtn>}
+            <SubmitBtn type='submit' disabled={isSaving}>
+              {isSaving
+                ? 'Sparar...'
+                : editId !== null
+                  ? 'Uppdatera'
+                  : 'Skapa nyhet'}
+            </SubmitBtn>
+            {editId !== null && (
+              <ActionBtn type='button' onClick={reset}>
+                Avbryt
+              </ActionBtn>
+            )}
           </FormActions>
         </FormBody>
       </FormCard>

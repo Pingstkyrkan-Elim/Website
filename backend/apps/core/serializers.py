@@ -11,12 +11,12 @@ from .models import (
     MissionCountry,
     NewsPost,
     PreTeensContent,
+    PreTeensNews,
     Program,
     SecondHandStore,
     Service,
     TeamMember,
     UngdomarNews,
-    PreTeensNews,
 )
 
 
@@ -229,6 +229,24 @@ class AlphaProgramSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "updated_at"]
 
+    VIDEO_HOSTS = (
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtu.be",
+        "www.youtube-nocookie.com",
+        "vimeo.com",
+        "player.vimeo.com",
+    )
+
+    def validate_video_url(self, value):
+        """Only accept links the Alpha page can embed (YouTube or Vimeo)."""
+        from urllib.parse import urlparse
+
+        if value and urlparse(value).hostname not in self.VIDEO_HOSTS:
+            raise serializers.ValidationError("Ange en länk till YouTube eller Vimeo.")
+        return value
+
 
 class PreTeensContentSerializer(serializers.ModelSerializer):
     class Meta:
@@ -265,12 +283,30 @@ class TeamMemberSerializer(serializers.ModelSerializer):
 class UngdomarNewsSerializer(serializers.ModelSerializer):
     class Meta:
         model = UngdomarNews
-        fields = ["id", "tag", "title", "description", "image", "is_active", "created_at", "updated_at"]
+        fields = [
+            "id",
+            "tag",
+            "title",
+            "description",
+            "image",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
         read_only_fields = ["id", "created_at", "updated_at"]
 
 
 class PreTeensNewsSerializer(serializers.ModelSerializer):
     class Meta:
         model = PreTeensNews
-        fields = ["id", "tag", "title", "description", "image", "is_active", "created_at", "updated_at"]
+        fields = [
+            "id",
+            "tag",
+            "title",
+            "description",
+            "image",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
         read_only_fields = ["id", "created_at", "updated_at"]

@@ -447,7 +447,7 @@ export const FacebookCardTitle = styled.h3`
 `;
 
 export const FacebookCardBody = styled.p`
-  font-size: 1.0rem;
+  font-size: 1rem;
   line-height: 1.8;
   color: rgba(255, 255, 255, 0.55);
   margin: 0;
@@ -661,6 +661,9 @@ export const GalleryCard = styled.div<GalleryCardProps>`
 `;
 
 export const GalleryCardImg = styled.img`
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;

@@ -165,6 +165,17 @@ export const ErrorMessage = styled.p`
   text-align: center;
 `;
 
+export const InfoMessage = styled.p`
+  margin: 0 0 1.2rem;
+  padding: 0.7rem 1rem;
+  background: rgba(232, 184, 109, 0.12);
+  border: 1px solid rgba(232, 184, 109, 0.35);
+  border-radius: 6px;
+  color: #e8b86d;
+  font-size: 0.85rem;
+  text-align: center;
+`;
+
 export const BackLink = styled.a`
   display: block;
   text-align: center;

@@ -198,8 +198,8 @@ export const PastorInner = styled.div<{ $reversed?: boolean }>`
   margin: 0 auto;
   display: grid;
   grid-template-columns: ${({ $reversed }) =>
-    $reversed ? '0.52fr 1.48fr' : '1.48fr 0.52fr'};
-  min-height: 460px;
+    $reversed ? '1.15fr 0.85fr' : '0.85fr 1.15fr'};
+  min-height: 420px;
   border-radius: 18px;
   overflow: hidden;
   border: 1px solid rgba(201, 120, 32, 0.1);
@@ -246,7 +246,7 @@ export const PastorImagePanel = styled.div<{
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center center;
+    object-position: center 25%;
     display: block;
     transition: transform 8s ease;
   }
@@ -274,7 +274,8 @@ export const PastorImagePanel = styled.div<{
   }
 
   @media (max-width: 900px) {
-    min-height: 280px;
+    aspect-ratio: 4 / 3;
+    max-height: 420px;
   }
 `;
 
@@ -493,7 +494,7 @@ export const StyrelseImageWrap = styled.div<{ $visible: boolean }>`
   position: relative;
   max-width: 1060px;
   margin: 0 auto;
-  height: 400px;
+  height: clamp(240px, 30vw, 360px);
   border-radius: 18px;
   overflow: hidden;
   border: 1px solid rgba(201, 120, 32, 0.08);
@@ -559,7 +560,7 @@ export const StyrelseBio = styled.p`
   font-size: 0.97rem;
   line-height: 1.88;
   color: rgba(240, 234, 216, 0.52);
-  max-width: 620px;
+  max-width: 100%;
 `;
 
 // ── Section divider ───────────────────────────────────────────────────────────

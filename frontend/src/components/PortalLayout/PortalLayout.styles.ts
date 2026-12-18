@@ -42,7 +42,8 @@ export const Sidebar = styled.aside<{ $open?: boolean }>`
   transition: transform 0.25s ease;
 
   @media (max-width: ${MOBILE_BP}) {
-    transform: ${({ $open }) => ($open ? 'translateX(0)' : 'translateX(-100%)')};
+    transform: ${({ $open }) =>
+      $open ? 'translateX(0)' : 'translateX(-100%)'};
   }
 `;
 

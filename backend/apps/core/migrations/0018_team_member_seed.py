@@ -3,16 +3,15 @@ from django.db import migrations
 
 SEED_MEMBERS = [
     {
-        "name": "Thomas & Ingrid Eriksson",
+        "name": "Samir Clementsson",
         "role": "pastor",
         "section": "pastorer",
         "role_title": "Pastor & föreståndare",
         "bio": (
-            "Thomas och Ingrid Eriksson leder tillsammans Pingstkyrkan Elim i Trelleborg. "
+            "Samir Clementsson leder Pingstkyrkan Elim i Trelleborg. "
             "Med ett hjärta för Guds folk och en vision för ett levande och öppet samfund, "
-            "har de under många år byggt upp en gemenskap präglad av kärlek, tillhörighet "
-            "och tro. Thomas tjänstgör som föreståndare och Ingrid som medföreståndare och "
-            "ledare för kvinnoarbetet. Deras ledarskap präglas av värme, ärlighet och en "
+            "har han under många år byggt upp en gemenskap präglad av kärlek, tillhörighet "
+            "och tro. Hans ledarskap präglas av värme, ärlighet och en "
             "djup övertygelse om att varje människa bär på ett unikt värde."
         ),
         "photo": "team/pastors.jpg",

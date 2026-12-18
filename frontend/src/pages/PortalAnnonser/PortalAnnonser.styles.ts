@@ -185,6 +185,16 @@ export const FormCard = styled.div`
   top: 1rem;
 `;
 
+/**
+ * FormCard for single-column pages where several forms are stacked
+ * (Pre-Teens, Alpha, Ungdomar). A sticky card there slides over the
+ * next form and hides its fields and save button.
+ */
+export const StackedFormCard = styled(FormCard)`
+  position: relative;
+  top: auto;
+`;
+
 export const FormHeader = styled.div`
   padding: 1rem 1.2rem;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);

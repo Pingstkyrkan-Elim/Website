@@ -4,11 +4,15 @@ import { useQuery } from 'react-query';
 import {
   IconChevronLeft,
   IconChevronRight,
+  IconFilm,
   IconMapPin,
+  IconMessages,
+  IconUtensils,
   IconX,
   IconZoomIn,
 } from '../../components/Icons';
 import { getAlphaProgram } from '../../services/api';
+import { toEmbedUrl } from '../../utils/video';
 import { AlphaPhoto, AlphaProgram, AlphaStep } from '../../types';
 import {
   HistGalleryTrack,
@@ -54,7 +58,7 @@ import {
   VideoWrap,
   StepsGrid,
   StepCard,
-  StepEmoji,
+  StepIcon,
   StepTitle,
   StepDesc,
   TopicsGrid,
@@ -75,21 +79,34 @@ import {
 
 const DEFAULT_STEPS: AlphaStep[] = [
   {
-    emoji: '🍽️',
+    emoji: '',
     title: 'Mat',
     desc: 'Varje träff börjar med en gemensam måltid. Det skapar en avslappnad stämning och ger tid att lära känna varandra.',
   },
   {
-    emoji: '🎬',
+    emoji: '',
     title: 'Film',
     desc: 'Vi tittar tillsammans på en kort film som introducerar kvällens tema på ett engagerande och tankeväckande sätt.',
   },
   {
-    emoji: '💬',
+    emoji: '',
     title: 'Samtal',
     desc: 'I små grupper pratar vi om det vi just sett. Inga rätta svar, inga krav — bara ett öppet samtal.',
   },
 ];
+
+// Icons for the three parts of an Alpha evening, matched by title (the
+// emoji field from the API is ignored) and by position as a fallback.
+const STEP_ICONS = [IconUtensils, IconFilm, IconMessages];
+const STEP_ICON_BY_TITLE: Record<string, (typeof STEP_ICONS)[number]> = {
+  mat: IconUtensils,
+  film: IconFilm,
+  samtal: IconMessages,
+};
+
+export const stepIcon = (title: string, index: number) =>
+  STEP_ICON_BY_TITLE[title.trim().toLowerCase()] ??
+  STEP_ICONS[index % STEP_ICONS.length];
 
 const DEFAULT_TOPICS = [
   'Finns det mer i livet?',
@@ -275,7 +292,8 @@ const AlphaPage: React.FC = () => {
   const introBody = d?.intro_body ?? '';
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const introImage = d?.intro_image ?? null;
-  const videoUrl = d?.video_url ?? '';
+  // Accept any YouTube/Vimeo link; '' hides the video section
+  const videoUrl = toEmbedUrl(d?.video_url);
   const videoTitle = d?.video_title ?? 'Vad är Alpha?';
   const stepsData = d?.steps && d.steps.length > 0 ? d.steps : DEFAULT_STEPS;
   const topicsData =
@@ -360,23 +378,23 @@ const AlphaPage: React.FC = () => {
       </Section>
 
       {/* ── Video ──────────────────────────────────────────────── */}
-      <SectionAlt>
-        <Container>
-          <SectionEyebrow>Se filmen</SectionEyebrow>
-          <SectionTitle>{videoTitle}</SectionTitle>
-          <SectionLead>
-            Titta på den här korta filmen och få en känsla för vad Alpha handlar
-            om och vad du kan förvänta dig.
-          </SectionLead>
-          <div
-            ref={video.ref}
-            style={{
-              opacity: video.visible ? 1 : 0,
-              transform: video.visible ? 'none' : 'translateY(30px)',
-              transition: 'opacity 0.7s ease, transform 0.7s ease',
-            }}
-          >
-            {videoUrl && (
+      {videoUrl && (
+        <SectionAlt>
+          <Container>
+            <SectionEyebrow>Se filmen</SectionEyebrow>
+            <SectionTitle>{videoTitle}</SectionTitle>
+            <SectionLead>
+              Titta på den här korta filmen och få en känsla för vad Alpha
+              handlar om och vad du kan förvänta dig.
+            </SectionLead>
+            <div
+              ref={video.ref}
+              style={{
+                opacity: video.visible ? 1 : 0,
+                transform: video.visible ? 'none' : 'translateY(30px)',
+                transition: 'opacity 0.7s ease, transform 0.7s ease',
+              }}
+            >
               <VideoWrap>
                 <iframe
                   src={videoUrl}
@@ -385,10 +403,10 @@ const AlphaPage: React.FC = () => {
                   allowFullScreen
                 />
               </VideoWrap>
-            )}
-          </div>
-        </Container>
-      </SectionAlt>
+            </div>
+          </Container>
+        </SectionAlt>
+      )}
 
       {/* ── How it works ───────────────────────────────────────── */}
       <Section>
@@ -410,7 +428,11 @@ const AlphaPage: React.FC = () => {
             <StepsGrid>
               {stepsData.map((step, i) => (
                 <StepCard key={i} style={{ transitionDelay: `${i * 0.1}s` }}>
-                  <StepEmoji>{step.emoji}</StepEmoji>
+                  <StepIcon>
+                    {React.createElement(stepIcon(step.title, i), {
+                      size: 30,
+                    })}
+                  </StepIcon>
                   <StepTitle>{step.title}</StepTitle>
                   <StepDesc>{step.desc}</StepDesc>
                 </StepCard>

@@ -35,6 +35,38 @@ const photoUrl = (photo: string | undefined): string => {
   return `/media/${photo}`;
 };
 
+// ── Photo with fallback ───────────────────────────────────────────────────────
+// If the uploaded photo fails to load (e.g. missing in media/), fall back to
+// the bundled image for that section; if that fails too, render nothing.
+
+export const SECTION_FALLBACK_PHOTO: Record<string, string> = {
+  pastorer: '/images/team-pastors.jpg',
+  ungdom: '/images/team-tilda-3.jpg',
+  styrelse: '/images/team-board.jpg',
+};
+
+export const MemberPhoto: React.FC<{ member: TeamMember }> = ({ member }) => {
+  const candidates = Array.from(
+    new Set(
+      [photoUrl(member.photo), SECTION_FALLBACK_PHOTO[member.section]].filter(
+        Boolean
+      )
+    )
+  );
+  const [index, setIndex] = useState(0);
+
+  if (index >= candidates.length) return null;
+
+  return (
+    <img
+      key={candidates[index]}
+      src={candidates[index]}
+      alt={member.name}
+      onError={() => setIndex(i => i + 1)}
+    />
+  );
+};
+
 // ── IntersectionObserver hook (callback-ref pattern) ─────────────────────────
 
 function useInView(threshold = 0.12) {
@@ -63,13 +95,13 @@ function useInView(threshold = 0.12) {
 const FALLBACK: TeamMember[] = [
   {
     id: 1,
-    name: 'Samir & Sofia Clementsson',
+    name: 'Samir Clementsson',
     role: 'pastor',
     role_display: 'Pastor',
     section: 'pastorer',
     section_display: 'Pastorer',
     role_title: 'Pastor & föreståndare',
-    bio: 'Thomas och Ingrid Eriksson leder tillsammans Pingstkyrkan Elim i Trelleborg. Med ett hjärta för Guds folk och en vision för ett levande och öppet samfund, har de under många år byggt upp en gemenskap präglad av kärlek, tillhörighet och tro.',
+    bio: 'Samir Clementsson leder Pingstkyrkan Elim i Trelleborg. Med ett hjärta för Guds folk och en vision för ett levande och öppet samfund, har han under många år byggt upp en gemenskap präglad av kärlek, tillhörighet och tro.',
     photo: '/images/team-pastors.jpg',
     display_order: 1,
   },
@@ -82,7 +114,7 @@ const FALLBACK: TeamMember[] = [
     section_display: 'Ungdomspastor',
     role_title: 'Ungdomspastor',
     bio: 'Tilda Persson leder ungdomsarbetet i Elim med ett brinnande engagemang för unga vuxna och deras väg in i tro och liv. Hon tror på en generation som söker mening, äkthet och gemenskap.',
-    photo: '/images/team-tilda.jpg',
+    photo: '/images/team-tilda-3.jpg',
     display_order: 2,
   },
   {
@@ -109,14 +141,12 @@ const PastorBlock: React.FC<{ member: TeamMember }> = ({ member }) => {
     <PastorSection>
       <PastorInner>
         <PastorImagePanel ref={img.ref} $visible={img.visible}>
-          {member.photo && (
-            <img src={photoUrl(member.photo)} alt={member.name} />
-          )}
+          {member.photo && <MemberPhoto member={member} />}
         </PastorImagePanel>
 
         <PastorTextPanel ref={text.ref} $visible={text.visible}>
           <PastorTextInner>
-            <SectionLabel $visible={text.visible}>Pastorer</SectionLabel>
+            <SectionLabel $visible={text.visible}>Pastor</SectionLabel>
             <MemberName>{member.name}</MemberName>
             {member.role_title && (
               <MemberRoleTitle>{member.role_title}</MemberRoleTitle>
@@ -152,9 +182,7 @@ const UngdomBlock: React.FC<{ member: TeamMember }> = ({ member }) => {
         </PastorTextPanel>
 
         <PastorImagePanel ref={img.ref} $visible={img.visible} $reversed>
-          {member.photo && (
-            <img src={photoUrl(member.photo)} alt={member.name} />
-          )}
+          {member.photo && <MemberPhoto member={member} />}
         </PastorImagePanel>
       </PastorInner>
     </PastorSection>
@@ -180,7 +208,7 @@ const StyrelseBlock: React.FC<{ member: TeamMember }> = ({ member }) => {
 
       {member.photo && (
         <StyrelseImageWrap ref={image.ref} $visible={image.visible}>
-          <img src={photoUrl(member.photo)} alt={member.name} />
+          <MemberPhoto member={member} />
         </StyrelseImageWrap>
       )}
 
