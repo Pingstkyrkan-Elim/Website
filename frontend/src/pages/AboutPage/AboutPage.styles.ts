@@ -560,7 +560,7 @@ export const StyrelseBio = styled.p`
   font-size: 0.97rem;
   line-height: 1.88;
   color: rgba(240, 234, 216, 0.52);
-  max-width: 620px;
+  max-width: 100%;
 `;
 
 // ── Section divider ───────────────────────────────────────────────────────────
